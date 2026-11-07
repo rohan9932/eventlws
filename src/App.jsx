@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/common/Navbar";
 import Footer from "./components/common/Footer";
 import ProtectedRoute from "./components/common/ProtectedRoute";
+import SearchModal from "./components/common/SearchModal";
 
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -20,9 +21,25 @@ import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const handleOpenSearch = () => {
-    // Search modal open handler (integrated in 1.2)
+    setIsSearchOpen(true);
+  };
+
+  const handleCloseSearch = () => {
+    setIsSearchOpen(false);
   };
 
   const handleLogout = () => {
@@ -118,6 +135,8 @@ export default function App() {
         </main>
 
         <Footer />
+
+        <SearchModal isOpen={isSearchOpen} onClose={handleCloseSearch} />
       </div>
     </BrowserRouter>
   );
