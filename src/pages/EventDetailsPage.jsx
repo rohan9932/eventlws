@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import EventHeader from "../components/event-details/EventHeader";
 import EventBanner from "../components/event-details/EventBanner";
 import EventDescription from "../components/event-details/EventDescription";
@@ -52,13 +53,21 @@ export default function EventDetailsPage() {
   const [selectedOrganizer, setSelectedOrganizer] = useState(null);
 
   const handleToggleBookmark = () => {
-    setIsBookmarked((prev) => !prev);
+    setIsBookmarked((prev) => {
+      const next = !prev;
+      if (next) {
+        toast.success("Event bookmarked successfully!");
+      } else {
+        toast.info("Removed from saved workshops.");
+      }
+      return next;
+    });
   };
 
   const handleShareLink = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href);
-      alert("Event link copied to clipboard!");
+      toast.info("Event link copied to clipboard!");
     }
   };
 
@@ -78,6 +87,7 @@ export default function EventDetailsPage() {
       booked_seats: (prev.booked_seats || prev.seats_booked || 0) + 1,
       seats_booked: (prev.booked_seats || prev.seats_booked || 0) + 1,
     }));
+    toast.success("Payment successful! Seat booking confirmed.");
   };
 
   const handleCancelRegistration = () => {
@@ -88,6 +98,7 @@ export default function EventDetailsPage() {
         booked_seats: Math.max(0, (prev.booked_seats || prev.seats_booked || 0) - 1),
         seats_booked: Math.max(0, (prev.booked_seats || prev.seats_booked || 0) - 1),
       }));
+      toast.info("Seat registration cancelled successfully.");
     }
   };
 
@@ -100,10 +111,12 @@ export default function EventDetailsPage() {
       can_delete: true,
     };
     setComments((prev) => [newComment, ...prev]);
+    toast.success("Comment posted successfully!");
   };
 
   const handleDeleteComment = (commentId) => {
     setComments((prev) => prev.filter((c) => c.id !== commentId));
+    toast.info("Comment deleted.");
   };
 
   return (
