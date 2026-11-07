@@ -21,3 +21,4 @@ export default function EventBanner({ bannerUrl, category, title }) {
     </div>
   );
 }
+

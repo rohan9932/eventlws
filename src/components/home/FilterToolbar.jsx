@@ -132,3 +132,4 @@ export default function FilterToolbar({
     </div>
   );
 }
+

@@ -28,3 +28,4 @@ export default function ErrorFallback({ message, onRetry }) {
     </div>
   );
 }
+

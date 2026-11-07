@@ -18,3 +18,4 @@ export function useEvents(filters = {}) {
 }
 
 export default useEvents;
+

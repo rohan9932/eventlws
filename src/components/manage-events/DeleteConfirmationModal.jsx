@@ -79,3 +79,4 @@ export default function DeleteConfirmationModal({
     document.body
   );
 }
+

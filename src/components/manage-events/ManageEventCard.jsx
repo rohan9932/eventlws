@@ -147,3 +147,4 @@ export default function ManageEventCard({ event, onTogglePublish, onDelete }) {
     </div>
   );
 }
+

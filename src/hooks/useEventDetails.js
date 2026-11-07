@@ -13,3 +13,4 @@ export function useEventDetails(id) {
 }
 
 export default useEventDetails;
+

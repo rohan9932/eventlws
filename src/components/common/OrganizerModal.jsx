@@ -174,3 +174,4 @@ export default function OrganizerModal({ organizer, isOpen, onClose }) {
     document.body
   );
 }
+

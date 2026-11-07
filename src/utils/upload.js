@@ -44,3 +44,4 @@ export async function uploadSpeakerPhoto(file, speakerId) {
   });
   return data;
 }
+

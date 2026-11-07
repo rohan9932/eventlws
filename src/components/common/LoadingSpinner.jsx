@@ -112,3 +112,4 @@ export function EventDetailsSkeleton() {
 }
 
 export default LoadingSpinner;
+

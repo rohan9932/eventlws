@@ -57,3 +57,4 @@ export function useCancelRegistration() {
 }
 
 export default useUserRegistrations;
+

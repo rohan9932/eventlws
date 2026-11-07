@@ -202,3 +202,4 @@ export default function HostedEventsOverview({ events, onPublish }) {
     </div>
   );
 }
+

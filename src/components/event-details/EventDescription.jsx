@@ -32,3 +32,4 @@ export default function EventDescription({ description }) {
     </div>
   );
 }
+
