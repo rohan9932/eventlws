@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import HeroSection from "../components/home/HeroSection";
 import DigitalPassPreview from "../components/home/DigitalPassPreview";
@@ -6,10 +6,9 @@ import FilterToolbar from "../components/home/FilterToolbar";
 import EventGrid from "../components/home/EventGrid";
 import Pagination from "../components/home/Pagination";
 import OrganizerModal from "../components/common/OrganizerModal";
-import { STATIC_MOCK_EVENTS } from "../utils/constants";
+import useEvents from "../hooks/useEvents";
 
 export default function HomePage() {
-  const [eventsList, setEventsList] = useState(STATIC_MOCK_EVENTS);
   const [viewMode, setViewMode] = useState("grid");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedVenue, setSelectedVenue] = useState("all");
@@ -19,52 +18,21 @@ export default function HomePage() {
 
   const PAGE_SIZE = 6;
 
-  // Filter & sort events
-  const filteredAndSortedEvents = useMemo(() => {
-    let result = [...eventsList];
+  const { data } = useEvents({
+    page: currentPage,
+    limit: PAGE_SIZE,
+    category: selectedCategory === "All" ? undefined : selectedCategory,
+    venue: selectedVenue === "all" ? undefined : selectedVenue,
+    sort: sortBy,
+  });
 
-    // Category filter
-    if (selectedCategory !== "All") {
-      result = result.filter((e) => e.category === selectedCategory);
-    }
-
-    // Venue filter
-    if (selectedVenue !== "all") {
-      result = result.filter((e) =>
-        e.venue?.toLowerCase().includes(selectedVenue.toLowerCase())
-      );
-    }
-
-    // Sorting
-    if (sortBy === "upcoming") {
-      result.sort((a, b) => new Date(a.date_time) - new Date(b.date_time));
-    } else if (sortBy === "latest") {
-      result.sort((a, b) => new Date(b.date_time) - new Date(a.date_time));
-    } else if (sortBy === "popular") {
-      result.sort(
-        (a, b) =>
-          (b.booked_seats || b.seats_booked || 0) -
-          (a.booked_seats || a.seats_booked || 0)
-      );
-    }
-
-    return result;
-  }, [eventsList, selectedCategory, selectedVenue, sortBy]);
-
-  // Pagination slice
-  const totalEvents = filteredAndSortedEvents.length;
-  const totalPages = Math.max(1, Math.ceil(totalEvents / PAGE_SIZE));
-  const paginatedEvents = filteredAndSortedEvents.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
+  const events = data?.events || [];
+  const totalEvents = data?.pagination?.total ?? events.length;
+  const totalPages = data?.pagination?.totalPages ?? 1;
 
   const handleToggleBookmark = (id) => {
-    setEventsList((prev) =>
-      prev.map((e) =>
-        e.id === id ? { ...e, is_bookmarked: !e.is_bookmarked } : e
-      )
-    );
+    // Will be wired to useToggleBookmark in subtask 5.3
+    console.log("Toggle bookmark for event", id);
   };
 
   const handleOpenOrganizer = (organizer) => {
@@ -137,7 +105,7 @@ export default function HomePage() {
 
         {/* Event Cards Grid / List */}
         <EventGrid
-          events={paginatedEvents}
+          events={events}
           viewMode={viewMode}
           onOpenOrganizer={handleOpenOrganizer}
           onToggleBookmark={handleToggleBookmark}

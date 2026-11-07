@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { STATIC_MOCK_EVENTS } from "../../utils/constants";
+import useEvents from "../../hooks/useEvents";
 import { formatDate, resolveImageUrl } from "../../utils/formatters";
 
 const SEARCH_TAGS = [
@@ -15,6 +15,13 @@ const SEARCH_TAGS = [
 export default function SearchModal({ isOpen, onClose }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState("All");
+
+  const { data } = useEvents({
+    search: searchQuery.trim() || undefined,
+    category: selectedTag === "All" ? undefined : selectedTag,
+  });
+
+  const filteredEvents = Array.isArray(data) ? data : (data?.events || []);
 
   const handleClose = useCallback(() => {
     setSearchQuery("");
@@ -41,22 +48,6 @@ export default function SearchModal({ isOpen, onClose }) {
   }, [isOpen, handleClose]);
 
   if (!isOpen) return null;
-
-  const filteredEvents = STATIC_MOCK_EVENTS.filter((evt) => {
-    const matchesTag =
-      selectedTag === "All" || evt.category === selectedTag;
-
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return matchesTag;
-
-    const matchesQuery =
-      evt.title?.toLowerCase().includes(query) ||
-      evt.description?.toLowerCase().includes(query) ||
-      evt.venue?.toLowerCase().includes(query) ||
-      evt.organizer_name?.toLowerCase().includes(query);
-
-    return matchesTag && matchesQuery;
-  });
 
   return createPortal(
     <div

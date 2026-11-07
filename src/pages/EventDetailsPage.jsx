@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import EventHeader from "../components/event-details/EventHeader";
 import EventBanner from "../components/event-details/EventBanner";
@@ -9,59 +9,17 @@ import SeatReservationWidget from "../components/event-details/SeatReservationWi
 import BookingModal from "../components/event-details/BookingModal";
 import CommentList from "../components/event-details/CommentList";
 import OrganizerModal from "../components/common/OrganizerModal";
-import { STATIC_MOCK_EVENTS } from "../utils/constants";
-
-const INITIAL_COMMENTS = [
-  {
-    id: 1,
-    author_name: "Akash Ahmed",
-    content:
-      "Will this workshop cover migrating legacy React 17 apps to React 19? Really looking forward to attending!",
-    created_at: "2026-10-22T10:00:00",
-    can_delete: true,
-  },
-  {
-    id: 2,
-    author_name: "Ayesha Siddiqua",
-    content:
-      "Super excited! Will video recordings and GitHub starter repos be provided after the session?",
-    created_at: "2026-10-22T14:30:00",
-    can_delete: false,
-  },
-  {
-    id: 3,
-    author_name: "Tanvir Hasan",
-    content:
-      "The venue at Dhanmondi Tech Center is excellent. Easy parking and great Wi-Fi.",
-    created_at: "2026-10-22T16:15:00",
-    can_delete: false,
-  },
-];
+import useEventDetails from "../hooks/useEventDetails";
 
 export default function EventDetailsPage() {
   const { id } = useParams();
-  const eventId = Number(id) || 1;
+  const { data: event, isLoading, isError } = useEventDetails(id);
 
-  const foundEvent =
-    STATIC_MOCK_EVENTS.find((e) => e.id === eventId) || STATIC_MOCK_EVENTS[0];
-
-  const [event, setEvent] = useState(foundEvent);
-  const [isBookmarked, setIsBookmarked] = useState(event.is_bookmarked || false);
-  const [isRegistered, setIsRegistered] = useState(false);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [comments, setComments] = useState(INITIAL_COMMENTS);
   const [selectedOrganizer, setSelectedOrganizer] = useState(null);
 
   const handleToggleBookmark = () => {
-    setIsBookmarked((prev) => {
-      const next = !prev;
-      if (next) {
-        toast.success("Event bookmarked successfully!");
-      } else {
-        toast.info("Removed from saved workshops.");
-      }
-      return next;
-    });
+    // Will be wired to useToggleBookmark in subtask 5.3
   };
 
   const handleShareLink = () => {
@@ -80,50 +38,53 @@ export default function EventDetailsPage() {
   };
 
   const handleConfirmPayment = () => {
-    setIsRegistered(true);
+    // Will be wired to useRegisterEvent in subtask 5.4
     setIsBookingOpen(false);
-    setEvent((prev) => ({
-      ...prev,
-      booked_seats: (prev.booked_seats || prev.seats_booked || 0) + 1,
-      seats_booked: (prev.booked_seats || prev.seats_booked || 0) + 1,
-    }));
     toast.success("Payment successful! Seat booking confirmed.");
   };
 
   const handleCancelRegistration = () => {
-    if (window.confirm("Are you sure you want to cancel your seat registration?")) {
-      setIsRegistered(false);
-      setEvent((prev) => ({
-        ...prev,
-        booked_seats: Math.max(0, (prev.booked_seats || prev.seats_booked || 0) - 1),
-        seats_booked: Math.max(0, (prev.booked_seats || prev.seats_booked || 0) - 1),
-      }));
-      toast.info("Seat registration cancelled successfully.");
-    }
+    // Will be wired to useCancelRegistration in subtask 5.4
   };
 
-  const handleSubmitComment = (content) => {
-    const newComment = {
-      id: Date.now(),
-      author_name: "Akash Ahmed",
-      content,
-      created_at: new Date().toISOString(),
-      can_delete: true,
-    };
-    setComments((prev) => [newComment, ...prev]);
-    toast.success("Comment posted successfully!");
+  const handleSubmitComment = () => {
+    // Will be wired to useCreateComment in subtask 5.5
   };
 
-  const handleDeleteComment = (commentId) => {
-    setComments((prev) => prev.filter((c) => c.id !== commentId));
-    toast.info("Comment deleted.");
+  const handleDeleteComment = () => {
+    // Will be wired to useDeleteComment in subtask 5.5
   };
+
+  if (isLoading) {
+    return (
+      <div className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-20 text-center">
+        <div className="inline-block w-8 h-8 border-2 border-[#d4f831] border-t-transparent rounded-full animate-spin" />
+        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+          Loading event details...
+        </p>
+      </div>
+    );
+  }
+
+  if (isError || !event) {
+    return (
+      <div className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-20 text-center">
+        <p className="text-xl font-bold text-white">Event not found</p>
+        <Link
+          to="/"
+          className="inline-block mt-4 text-xs font-bold uppercase tracking-wider text-[#d4f831] hover:underline"
+        >
+          Return to Events
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-10 flex-1 w-full space-y-10">
       {/* Top Navigation */}
       <EventHeader
-        isBookmarked={isBookmarked}
+        isBookmarked={Boolean(event.is_bookmarked)}
         onToggleBookmark={handleToggleBookmark}
         onShareLink={handleShareLink}
       />
@@ -143,7 +104,7 @@ export default function EventDetailsPage() {
 
           {/* Discussions & Comments */}
           <CommentList
-            comments={comments}
+            comments={event.comments || []}
             onSubmitComment={handleSubmitComment}
             onDeleteComment={handleDeleteComment}
           />
@@ -153,7 +114,7 @@ export default function EventDetailsPage() {
         <div className="space-y-6">
           <SeatReservationWidget
             event={event}
-            isRegistered={isRegistered}
+            isRegistered={Boolean(event.is_registered)}
             onBookSeat={handleBookSeat}
             onCancelRegistration={handleCancelRegistration}
             onOpenOrganizer={setSelectedOrganizer}
