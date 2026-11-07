@@ -117,8 +117,9 @@ export default function HeroSection() {
             </div>
 
             {/* Rotating Scalloped "BOOK A SEAT" Badge */}
-            <div
-              title="Click to Watch Official Teaser & Keynotes"
+            <a
+              href="#events"
+              title="Click to Explore Events & Book a Seat"
               className="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center cursor-pointer group/badge shrink-0 select-none"
             >
               <div className="absolute -inset-2.5 rounded-full border border-dashed border-[#d4f831]/25 animate-[spin_40s_linear_infinite] pointer-events-none" />
@@ -165,9 +166,9 @@ export default function HeroSection() {
               </div>
 
               <span className="absolute -bottom-2 px-2 py-0.5 rounded-full bg-[#0e0f17]/95 border border-white/10 text-[8px] font-black uppercase text-[#d4f831] tracking-wider opacity-0 group-hover/badge:opacity-100 transition-opacity duration-300 pointer-events-none shadow-lg">
-                Watch Teaser
+                Explore Events
               </span>
-            </div>
+            </a>
           </div>
 
           {/* Bottom Row: Social Proof */}

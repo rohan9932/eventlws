@@ -42,6 +42,13 @@ export function resolveImageUrl(url) {
   if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) {
     return url;
   }
+  if (url.startsWith("/assets/") || url.startsWith("assets/")) {
+    return url.startsWith("/") ? url : `/${url}`;
+  }
+  if (url.startsWith("/uploads/") || url.startsWith("uploads/")) {
+    const cleanPath = url.startsWith("/") ? url : `/${url}`;
+    return `${UPLOADS_BASE_URL}${cleanPath}`;
+  }
   if (url.startsWith("/")) {
     return `${UPLOADS_BASE_URL}${url}`;
   }

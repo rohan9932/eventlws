@@ -160,7 +160,14 @@ export default function OrganizerModal({ organizer, isOpen, onClose }) {
 
         {/* Footer */}
         <div className="px-6 py-3 bg-[#10111d] border-t border-white/5 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Public Organizer Portfolio</span>
+          <Link
+            to={`/organizers/${organizer.id || 1}`}
+            onClick={onClose}
+            className="text-[#d4f831] hover:underline font-bold flex items-center gap-1"
+          >
+            <span>View Full Verified Showcase</span>
+            <span>↗</span>
+          </Link>
           <button
             type="button"
             onClick={onClose}

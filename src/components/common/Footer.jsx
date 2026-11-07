@@ -171,6 +171,12 @@ export default function Footer() {
               SPONSORS
             </a>
             <Link
+              to="/organizers"
+              className="hover:text-[#d4f831] transition-colors"
+            >
+              ORGANIZERS
+            </Link>
+            <Link
               to="/dashboard"
               className="hover:text-[#d4f831] transition-colors"
             >

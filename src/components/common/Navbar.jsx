@@ -36,6 +36,12 @@ export default function Navbar({ user, onOpenSearch, onLogout }) {
                 Browse Events
               </a>
               <Link
+                to="/organizers"
+                className={`transition ${location.pathname.startsWith("/organizers") || location.pathname === "/organizer-profile" ? "text-white" : "hover:text-[#d4f831]"}`}
+              >
+                Organizers
+              </Link>
+              <Link
                 to="/register-organizer"
                 className={`transition ${location.pathname === "/register-organizer" ? "text-white" : "hover:text-[#d4f831]"}`}
               >
@@ -49,6 +55,12 @@ export default function Navbar({ user, onOpenSearch, onLogout }) {
               <a href="/#events" className="hover:text-[#d4f831] transition">
                 Browse Events
               </a>
+              <Link
+                to="/organizers"
+                className={`transition ${location.pathname.startsWith("/organizers") || location.pathname === "/organizer-profile" ? "text-white" : "hover:text-[#d4f831]"}`}
+              >
+                Organizers
+              </Link>
               <Link
                 to="/dashboard"
                 className={`transition ${location.pathname === "/dashboard" && !location.search.includes("tab=saved") ? "text-white" : "hover:text-[#d4f831]"}`}
@@ -77,6 +89,12 @@ export default function Navbar({ user, onOpenSearch, onLogout }) {
                 className={`transition ${location.pathname === "/organizer/events" ? "text-white" : "hover:text-[#d4f831]"}`}
               >
                 Manage Events
+              </Link>
+              <Link
+                to="/organizers"
+                className={`transition ${location.pathname.startsWith("/organizers") || location.pathname === "/organizer-profile" ? "text-white" : "hover:text-[#d4f831]"}`}
+              >
+                Organizers
               </Link>
             </>
           )}

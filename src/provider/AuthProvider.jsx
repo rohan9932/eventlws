@@ -1,56 +1,18 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { AuthContext } from "../context/AuthContext";
-import api from "../utils/api";
+import api, { setAuthTokens, clearAuthTokens } from "../utils/api";
 
 export default function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const stored = localStorage.getItem("user");
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [accessToken, setAccessToken] = useState(() =>
-    localStorage.getItem("accessToken")
-  );
-  const [refreshToken, setRefreshToken] = useState(() =>
-    localStorage.getItem("refreshToken")
-  );
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Sync session on mount if token exists
-  useEffect(() => {
-    const verifySession = async () => {
-      const token = localStorage.getItem("accessToken");
-      if (!token) {
-        setIsLoading(false);
-        return;
-      }
-      try {
-        const res = await api.get("/auth/me");
-        const userData = res.data?.user || res.data;
-        if (userData?.id) {
-          setUser(userData);
-          localStorage.setItem("user", JSON.stringify(userData));
-        }
-      } catch {
-        // If verify fails, tokens might be expired, let interceptor handle or keep local
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    verifySession();
-  }, []);
+  const [user, setUser] = useState(null);
+  const [accessToken, setAccessToken] = useState(null);
+  const [refreshToken, setRefreshToken] = useState(null);
+  const [isLoading] = useState(false);
 
   const saveAuthSession = useCallback((userData, access, refresh) => {
     setUser(userData);
     setAccessToken(access);
     setRefreshToken(refresh);
-    localStorage.setItem("user", JSON.stringify(userData));
-    localStorage.setItem("accessToken", access);
-    localStorage.setItem("refreshToken", refresh);
+    setAuthTokens(access, refresh);
   }, []);
 
   const login = async (email, password) => {
@@ -141,17 +103,11 @@ export default function AuthProvider({ children }) {
     setUser(null);
     setAccessToken(null);
     setRefreshToken(null);
-    localStorage.removeItem("user");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
+    clearAuthTokens();
   }, []);
 
   const updateUser = useCallback((updatedData) => {
-    setUser((prev) => {
-      const merged = { ...prev, ...updatedData };
-      localStorage.setItem("user", JSON.stringify(merged));
-      return merged;
-    });
+    setUser((prev) => (prev ? { ...prev, ...updatedData } : null));
   }, []);
 
   const value = {

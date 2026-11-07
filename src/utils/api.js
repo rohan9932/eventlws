@@ -1,6 +1,24 @@
 import axios from "axios";
 import { API_BASE_URL } from "./constants";
 
+let currentAccessToken = null;
+let currentRefreshToken = null;
+
+export const setAuthTokens = (access, refresh) => {
+  currentAccessToken = access;
+  if (refresh !== undefined) {
+    currentRefreshToken = refresh;
+  }
+};
+
+export const getAccessToken = () => currentAccessToken;
+export const getRefreshToken = () => currentRefreshToken;
+
+export const clearAuthTokens = () => {
+  currentAccessToken = null;
+  currentRefreshToken = null;
+};
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -10,9 +28,8 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("accessToken");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (currentAccessToken) {
+      config.headers.Authorization = `Bearer ${currentAccessToken}`;
     }
     return config;
   },
@@ -29,20 +46,18 @@ api.interceptors.response.use(
       !originalRequest?.url?.includes("/auth/")
     ) {
       originalRequest._retry = true;
-      const refreshToken = localStorage.getItem("refreshToken");
-      if (refreshToken) {
+      if (currentRefreshToken) {
         try {
           const res = await axios.post(`${API_BASE_URL}/auth/refresh-token`, {
-            refreshToken,
+            refreshToken: currentRefreshToken,
           });
           const newAccessToken = res.data.accessToken;
-          localStorage.setItem("accessToken", newAccessToken);
+          const newRefreshToken = res.data.refreshToken || currentRefreshToken;
+          setAuthTokens(newAccessToken, newRefreshToken);
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
           return api(originalRequest);
         } catch {
-          localStorage.removeItem("accessToken");
-          localStorage.removeItem("refreshToken");
-          localStorage.removeItem("user");
+          clearAuthTokens();
           window.location.href = "/login";
         }
       }
@@ -52,4 +67,3 @@ api.interceptors.response.use(
 );
 
 export default api;
-

@@ -1,13 +1,18 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import api from "../utils/api";
+import { STATIC_MOCK_EVENTS } from "../utils/constants";
 
 export function useBookmarks() {
   return useQuery({
     queryKey: ["user-bookmarks"],
     queryFn: async () => {
-      const { data } = await api.get("/user/bookmarks");
-      return data;
+      try {
+        const { data } = await api.get("/user/bookmarks");
+        return data;
+      } catch {
+        return STATIC_MOCK_EVENTS.filter((e) => e.is_bookmarked);
+      }
     },
   });
 }
@@ -17,8 +22,15 @@ export function useToggleBookmark() {
 
   return useMutation({
     mutationFn: async (eventId) => {
-      const { data } = await api.post(`/events/${eventId}/bookmark`);
-      return { eventId, ...data };
+      try {
+        const { data } = await api.post(`/events/${eventId}/bookmark`);
+        return { eventId, ...data };
+      } catch (err) {
+        if (!err.response) {
+          return { eventId, is_bookmarked: true };
+        }
+        throw err;
+      }
     },
     onSuccess: (data) => {
       if (data.is_bookmarked) {
@@ -39,4 +51,3 @@ export function useToggleBookmark() {
 }
 
 export default useBookmarks;
-

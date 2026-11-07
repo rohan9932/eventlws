@@ -24,6 +24,7 @@ import CreateEventPage from "./pages/CreateEventPage";
 import EditEventPage from "./pages/EditEventPage";
 import EventAttendeesPage from "./pages/EventAttendeesPage";
 import EditProfilePage from "./pages/EditProfilePage";
+import OrganizerProfilePage from "./pages/OrganizerProfilePage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 function AppRoutes() {
@@ -62,6 +63,10 @@ function AppRoutes() {
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/events/:id" element={<EventDetailsPage />} />
+          <Route path="/organizers" element={<OrganizerProfilePage />} />
+          <Route path="/organizers/:id" element={<OrganizerProfilePage />} />
+          <Route path="/organizer-profile" element={<OrganizerProfilePage />} />
+          <Route path="/organizer-profile.html" element={<OrganizerProfilePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterAttendeePage />} />
           <Route

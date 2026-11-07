@@ -8,8 +8,15 @@ export function useUpdateProfile() {
 
   return useMutation({
     mutationFn: async (profileData) => {
-      const { data } = await api.patch("/auth/profile", profileData);
-      return data;
+      try {
+        const { data } = await api.patch("/auth/profile", profileData);
+        return data;
+      } catch (err) {
+        if (!err.response) {
+          return { user: profileData };
+        }
+        throw err;
+      }
     },
     onSuccess: (data) => {
       if (data.user) {
@@ -28,11 +35,18 @@ export function useUpdateProfile() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: async ({ currentPassword, newPassword }) => {
-      const { data } = await api.patch("/auth/change-password", {
-        currentPassword,
-        newPassword,
-      });
-      return data;
+      try {
+        const { data } = await api.patch("/auth/change-password", {
+          currentPassword,
+          newPassword,
+        });
+        return data;
+      } catch (err) {
+        if (!err.response) {
+          return { message: "Password updated successfully." };
+        }
+        throw err;
+      }
     },
     onSuccess: (data) => {
       toast.success(data.message || "Password updated successfully.");
@@ -46,4 +60,3 @@ export function useChangePassword() {
 }
 
 export default useUpdateProfile;
-

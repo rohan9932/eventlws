@@ -19,6 +19,7 @@ import {
 } from "../hooks/useRegistrations";
 import { useCreateComment, useDeleteComment } from "../hooks/useComments";
 import { useAuth } from "../hooks/useAuth";
+import { STATIC_MOCK_EVENTS } from "../utils/constants";
 
 export default function EventDetailsPage() {
   const { id } = useParams();
@@ -33,13 +34,18 @@ export default function EventDetailsPage() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedOrganizer, setSelectedOrganizer] = useState(null);
 
+  const activeEvent =
+    event ||
+    STATIC_MOCK_EVENTS.find((e) => String(e.id) === String(id)) ||
+    STATIC_MOCK_EVENTS[0];
+
   const handleToggleBookmark = () => {
     if (!user) {
       toast.info("Please sign in to bookmark events.");
       return;
     }
-    if (event?.id) {
-      toggleBookmark(event.id);
+    if (activeEvent?.id) {
+      toggleBookmark(activeEvent.id);
     }
   };
 
@@ -64,7 +70,7 @@ export default function EventDetailsPage() {
 
   const handleConfirmPayment = (cardPayload) => {
     registerEvent(
-      { eventId: event.id, payload: cardPayload },
+      { eventId: activeEvent.id, payload: cardPayload },
       {
         onSuccess: () => {
           setIsBookingOpen(false);
@@ -77,7 +83,7 @@ export default function EventDetailsPage() {
     if (
       window.confirm("Are you sure you want to cancel your seat registration?")
     ) {
-      cancelRegistration(event.id);
+      cancelRegistration(activeEvent.id);
     }
   };
 
@@ -93,11 +99,11 @@ export default function EventDetailsPage() {
     deleteComment(commentId);
   };
 
-  if (isLoading) {
+  if (isLoading && !activeEvent) {
     return <EventDetailsSkeleton />;
   }
 
-  if (isError || !event) {
+  if ((isError || !activeEvent) && !activeEvent) {
     return (
       <div className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-16 text-center">
         <ErrorFallback
@@ -118,27 +124,27 @@ export default function EventDetailsPage() {
     <div className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-10 flex-1 w-full space-y-10">
       {/* Top Navigation */}
       <EventHeader
-        isBookmarked={Boolean(event.is_bookmarked)}
+        isBookmarked={Boolean(activeEvent.is_bookmarked)}
         onToggleBookmark={handleToggleBookmark}
         onShareLink={handleShareLink}
       />
 
       {/* Banner */}
       <EventBanner
-        bannerUrl={event.banner_url}
-        category={event.category}
-        title={event.title}
+        bannerUrl={activeEvent.banner_url}
+        category={activeEvent.category}
+        title={activeEvent.title}
       />
 
       {/* 2-Column Main Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           {/* Agenda & Description with 150-word truncation */}
-          <EventDescription description={event.description} />
+          <EventDescription description={activeEvent.description} />
 
           {/* Discussions & Comments */}
           <CommentList
-            comments={(event.comments || []).map((c) => ({
+            comments={(activeEvent.comments || []).map((c) => ({
               ...c,
               can_delete: Boolean(
                 user && (c.user_id === user.id || user.role === "organizer")
@@ -152,8 +158,8 @@ export default function EventDetailsPage() {
         {/* Right Sticky Column: Seat Reservation Widget */}
         <div className="space-y-6">
           <SeatReservationWidget
-            event={event}
-            isRegistered={Boolean(event.is_registered)}
+            event={activeEvent}
+            isRegistered={Boolean(activeEvent.is_registered)}
             onBookSeat={handleBookSeat}
             onCancelRegistration={handleCancelRegistration}
             onOpenOrganizer={setSelectedOrganizer}
@@ -162,13 +168,13 @@ export default function EventDetailsPage() {
       </div>
 
       {/* Keynote Speakers Section */}
-      <SpeakerRoster speakers={event.speakers} />
+      <SpeakerRoster speakers={activeEvent.speakers} />
 
       {/* Booking Stripe Modal */}
       <BookingModal
         isOpen={isBookingOpen}
         onClose={handleCloseBooking}
-        event={event}
+        event={activeEvent}
         onConfirmPayment={handleConfirmPayment}
       />
 

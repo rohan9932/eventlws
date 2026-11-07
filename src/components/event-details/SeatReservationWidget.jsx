@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { formatDateTime, resolveImageUrl, getInitials } from "../../utils/formatters";
 
 export default function SeatReservationWidget({
@@ -110,7 +111,12 @@ export default function SeatReservationWidget({
         </span>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full overflow-hidden bg-[#7c5cfc] flex items-center justify-center text-white text-xs font-black shrink-0 border border-[#d4f831]/30">
+            <button
+              type="button"
+              onClick={() => onOpenOrganizer(organizer)}
+              className="w-10 h-10 rounded-full overflow-hidden bg-[#7c5cfc] flex items-center justify-center text-white text-xs font-black shrink-0 border border-[#d4f831]/30 cursor-pointer hover:opacity-80 transition"
+              title="View quick profile"
+            >
               {organizer.avatar ? (
                 <img
                   src={resolveImageUrl(organizer.avatar)}
@@ -120,23 +126,26 @@ export default function SeatReservationWidget({
               ) : (
                 getInitials(organizer.name)
               )}
-            </div>
+            </button>
             <div>
-              <h4 className="text-xs font-bold text-white">
+              <button
+                type="button"
+                onClick={() => onOpenOrganizer(organizer)}
+                className="text-xs font-bold text-white hover:text-[#d4f831] transition text-left cursor-pointer"
+              >
                 {organizer.name}
-              </h4>
-              <span className="text-[10px] text-slate-400">
+              </button>
+              <span className="text-[10px] text-slate-400 block">
                 {organizer.bio || "Event Organizer"}
               </span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => onOpenOrganizer(organizer)}
+          <Link
+            to={`/organizers/${organizer.id || 1}`}
             className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#d4f831] hover:text-[#0e0f17] text-slate-300 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
           >
             Profile ↗
-          </button>
+          </Link>
         </div>
       </div>
     </div>
