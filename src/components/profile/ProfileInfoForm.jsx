@@ -1,22 +1,32 @@
-import { useState, useRef } from "react";
+import { useRef } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "react-toastify";
 import { resolveImageUrl } from "../../utils/formatters";
 
 export default function ProfileInfoForm({ user, onSave }) {
-  const [name, setName] = useState(user?.name || "Akash Ahmed");
-  const [email, setEmail] = useState(user?.email || "attendee@eventlws.com");
-  const [website, setWebsite] = useState(
-    user?.website || "https://github.com/akashusr"
-  );
-  const [bio, setBio] = useState(
-    user?.bio || "Frontend developer enthusiastic about modern React ecosystem."
-  );
-  const [avatar, setAvatar] = useState(
-    user?.avatar ||
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=90"
-  );
-
   const fileInputRef = useRef(null);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      name: user?.name || "Akash Ahmed",
+      email: user?.email || "attendee@eventlws.com",
+      website: user?.website || "https://github.com/akashusr",
+      bio:
+        user?.bio ||
+        "Frontend developer enthusiastic about modern React ecosystem.",
+      avatar:
+        user?.avatar ||
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=90",
+    },
+  });
+
+  const avatar = useWatch({ control, name: "avatar" });
 
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
@@ -26,7 +36,7 @@ export default function ProfileInfoForm({ user, onSave }) {
     const file = e.target.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
-      setAvatar(url);
+      setValue("avatar", url, { shouldDirty: true });
     }
   };
 
@@ -37,15 +47,8 @@ export default function ProfileInfoForm({ user, onSave }) {
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSave({
-      name,
-      email,
-      website,
-      bio,
-      avatar,
-    });
+  const onSubmit = (data) => {
+    onSave(data);
   };
 
   return (
@@ -188,8 +191,7 @@ export default function ProfileInfoForm({ user, onSave }) {
             <input
               id="avatarUrlInput"
               type="text"
-              value={avatar}
-              onChange={(e) => setAvatar(e.target.value)}
+              {...register("avatar")}
               placeholder="/uploads/profiles/..."
               className="flex-1 text-xs bg-[#0e0f17] border border-white/10 rounded-xl p-3 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] font-mono"
             />
@@ -205,33 +207,59 @@ export default function ProfileInfoForm({ user, onSave }) {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-            Full Name
+            Full Name *
           </label>
           <input
             id="fullNameInput"
             type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
+            {...register("name", {
+              required: "Full name is required",
+              minLength: {
+                value: 2,
+                message: "Name must be at least 2 characters",
+              },
+            })}
+            className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white focus:outline-none transition ${
+              errors.name
+                ? "border-rose-500 focus:border-rose-500"
+                : "border-white/10 focus:border-[#d4f831]"
+            }`}
           />
+          {errors.name && (
+            <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+              {errors.name.message}
+            </p>
+          )}
         </div>
 
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-            Email Address
+            Email Address *
           </label>
           <input
             id="emailInput"
             type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
+            {...register("email", {
+              required: "Email address is required",
+              pattern: {
+                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                message: "Please enter a valid email address",
+              },
+            })}
+            className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white focus:outline-none transition ${
+              errors.email
+                ? "border-rose-500 focus:border-rose-500"
+                : "border-white/10 focus:border-[#d4f831]"
+            }`}
           />
+          {errors.email && (
+            <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+              {errors.email.message}
+            </p>
+          )}
         </div>
 
         <div>
@@ -241,8 +269,7 @@ export default function ProfileInfoForm({ user, onSave }) {
           <input
             id="websiteInput"
             type="url"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
+            {...register("website")}
             placeholder="https://..."
             className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
           />
@@ -255,8 +282,7 @@ export default function ProfileInfoForm({ user, onSave }) {
           <textarea
             id="bioInput"
             rows="3"
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
+            {...register("bio")}
             className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
           />
         </div>
@@ -265,9 +291,10 @@ export default function ProfileInfoForm({ user, onSave }) {
           <button
             type="submit"
             id="saveProfileBtn"
-            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#7c5cfc] hover:bg-[#6c4ce8] text-white font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#7c5cfc]/20 cursor-pointer"
+            disabled={isSubmitting}
+            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#7c5cfc] hover:bg-[#6c4ce8] text-white font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#7c5cfc]/20 cursor-pointer disabled:opacity-60"
           >
-            <span>Save Changes</span>
+            <span>{isSubmitting ? "Saving..." : "Save Changes"}</span>
             <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
               ↗
             </span>

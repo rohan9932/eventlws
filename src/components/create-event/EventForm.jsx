@@ -1,29 +1,40 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useForm, useWatch } from "react-hook-form";
 import { CATEGORIES, VENUES } from "../../utils/constants";
 import BannerUploadSection from "./BannerUploadSection";
 import SpeakersBuilder from "./SpeakersBuilder";
 
 export default function EventForm({ initialValues, onSubmit, isEditing }) {
-  const [title, setTitle] = useState(initialValues?.title || "");
-  const [category, setCategory] = useState(
-    initialValues?.category || CATEGORIES[0]
-  );
-  const [seats, setSeats] = useState(
-    initialValues?.total_seats ?? initialValues?.seats ?? 50
-  );
-  const [price, setPrice] = useState(initialValues?.price ?? 49.0);
-  const [dateTime, setDateTime] = useState(() => {
-    if (initialValues?.date_time) {
-      return initialValues.date_time.substring(0, 16);
-    }
-    return "2026-11-15T10:00";
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      title: initialValues?.title || "",
+      category: initialValues?.category || CATEGORIES[0],
+      total_seats: initialValues?.total_seats ?? initialValues?.seats ?? 50,
+      price: initialValues?.price ?? 49.0,
+      date_time: initialValues?.date_time
+        ? initialValues.date_time.substring(0, 16)
+        : "2026-11-15T10:00",
+      venue: initialValues?.venue || VENUES[0],
+      banner_url:
+        initialValues?.banner_url ||
+        "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&auto=format&fit=crop&q=80",
+      description:
+        initialValues?.description ||
+        "In this comprehensive hands-on workshop, participants will master core principles of high-performance architecture, dissect real-world production incident studies, and build scalable modern systems from the ground up.",
+      status: initialValues?.status || "published",
+    },
   });
-  const [venue, setVenue] = useState(initialValues?.venue || VENUES[0]);
-  const [bannerUrl, setBannerUrl] = useState(
-    initialValues?.banner_url ||
-      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&auto=format&fit=crop&q=80"
-  );
+
+  const bannerUrl = useWatch({ control, name: "banner_url" });
+  const status = useWatch({ control, name: "status" });
+
   const [speakers, setSpeakers] = useState(() => {
     if (initialValues?.speakers && initialValues.speakers.length > 0) {
       return initialValues.speakers;
@@ -45,15 +56,14 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
       },
     ];
   });
-  const [description, setDescription] = useState(
-    initialValues?.description ||
-      "In this comprehensive hands-on workshop, participants will master core principles of high-performance architecture, dissect real-world production incident studies, and build scalable modern systems from the ground up."
-  );
-  const [status, setStatus] = useState(initialValues?.status || "published");
+
+  const handleBannerChange = (url) => {
+    setValue("banner_url", url, { shouldValidate: true });
+  };
 
   const handleFileSelect = (file) => {
     const url = URL.createObjectURL(file);
-    setBannerUrl(url);
+    setValue("banner_url", url, { shouldValidate: true });
   };
 
   const handleAddSpeaker = () => {
@@ -79,26 +89,19 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
     setSpeakers((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const onFormSubmit = (data) => {
     onSubmit({
-      title,
-      category,
-      total_seats: Number(seats),
-      price: Number(price),
-      date_time: dateTime,
-      venue,
-      banner_url: bannerUrl,
+      ...data,
+      total_seats: Number(data.total_seats),
+      price: Number(data.price),
       speakers,
-      description,
-      status,
     });
   };
 
   return (
     <form
       id="createEventForm"
-      onSubmit={handleSubmit}
+      onSubmit={handleSubmit(onFormSubmit)}
       className="bg-[#171825] border border-white/5 rounded-[2.5rem] p-6 sm:p-10 space-y-6 shadow-2xl relative overflow-hidden"
     >
       {/* Glow Accent */}
@@ -112,12 +115,25 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
         <input
           type="text"
           id="eventTitleInput"
-          required
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          {...register("title", {
+            required: "Event title is required",
+            minLength: {
+              value: 5,
+              message: "Title must be at least 5 characters",
+            },
+          })}
           placeholder="e.g. Masterclass: System Design & Distributed Services with Go"
-          className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] transition"
+          className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white placeholder-slate-500 focus:outline-none transition ${
+            errors.title
+              ? "border-rose-500 focus:border-rose-500"
+              : "border-white/10 focus:border-[#d4f831]"
+          }`}
         />
+        {errors.title && (
+          <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+            {errors.title.message}
+          </p>
+        )}
       </div>
 
       {/* Category, Capacity & Price (3 Columns) */}
@@ -128,8 +144,7 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
           </label>
           <select
             id="eventCategoryInput"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            {...register("category", { required: "Category is required" })}
             className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
           >
             {CATEGORIES.map((cat) => (
@@ -147,13 +162,23 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
           <input
             type="number"
             id="eventSeatsInput"
-            required
             min="1"
             max="1000"
-            value={seats}
-            onChange={(e) => setSeats(e.target.value)}
-            className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
+            {...register("total_seats", {
+              required: "Total seats required",
+              min: { value: 1, message: "Minimum 1 seat" },
+            })}
+            className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white focus:outline-none transition ${
+              errors.total_seats
+                ? "border-rose-500 focus:border-rose-500"
+                : "border-white/10 focus:border-[#d4f831]"
+            }`}
           />
+          {errors.total_seats && (
+            <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+              {errors.total_seats.message}
+            </p>
+          )}
         </div>
 
         <div>
@@ -172,18 +197,28 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
             <input
               type="number"
               id="eventPriceInput"
-              required
               min="0"
               step="0.01"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              {...register("price", {
+                required: "Ticket price required",
+                min: { value: 0, message: "Price cannot be negative" },
+              })}
               placeholder="49.00"
-              className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 pl-8 text-white font-bold placeholder-slate-500 focus:outline-none focus:border-[#d4f831] transition"
+              className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 pl-8 text-white font-bold placeholder-slate-500 focus:outline-none transition ${
+                errors.price
+                  ? "border-rose-500 focus:border-rose-500"
+                  : "border-white/10 focus:border-[#d4f831]"
+              }`}
             />
           </div>
           <span className="text-[10px] text-slate-500 mt-1 block">
             Set 0 for free attendee passes
           </span>
+          {errors.price && (
+            <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+              {errors.price.message}
+            </p>
+          )}
         </div>
       </div>
 
@@ -196,11 +231,18 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
           <input
             type="datetime-local"
             id="eventDateTimeInput"
-            required
-            value={dateTime}
-            onChange={(e) => setDateTime(e.target.value)}
-            className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
+            {...register("date_time", { required: "Date and time required" })}
+            className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white focus:outline-none transition ${
+              errors.date_time
+                ? "border-rose-500 focus:border-rose-500"
+                : "border-white/10 focus:border-[#d4f831]"
+            }`}
           />
+          {errors.date_time && (
+            <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+              {errors.date_time.message}
+            </p>
+          )}
         </div>
 
         <div>
@@ -209,8 +251,7 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
           </label>
           <select
             id="eventVenueInput"
-            value={venue}
-            onChange={(e) => setVenue(e.target.value)}
+            {...register("venue", { required: "Venue required" })}
             className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
           >
             {VENUES.map((v) => (
@@ -225,7 +266,7 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
       {/* Banner Upload Section */}
       <BannerUploadSection
         bannerUrl={bannerUrl}
-        onBannerChange={setBannerUrl}
+        onBannerChange={handleBannerChange}
         onFileSelect={handleFileSelect}
       />
 
@@ -245,12 +286,25 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
         <textarea
           id="eventDescriptionInput"
           rows="6"
-          required
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          {...register("description", {
+            required: "Agenda & description is required",
+            minLength: {
+              value: 20,
+              message: "Please provide a detailed description (min 20 characters)",
+            },
+          })}
           placeholder="Detailed workshop syllabus, prerequisites, speaker background, schedule breakdown, and takeaway resources..."
-          className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] transition"
+          className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white placeholder-slate-500 focus:outline-none transition ${
+            errors.description
+              ? "border-rose-500 focus:border-rose-500"
+              : "border-white/10 focus:border-[#d4f831]"
+          }`}
         />
+        {errors.description && (
+          <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+            {errors.description.message}
+          </p>
+        )}
       </div>
 
       {/* Status: Draft vs Published */}
@@ -268,10 +322,8 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
           >
             <input
               type="radio"
-              name="eventStatus"
               value="published"
-              checked={status === "published"}
-              onChange={() => setStatus("published")}
+              {...register("status")}
               className="w-4 h-4 text-[#d4f831] focus:ring-0"
             />
             <div>
@@ -293,10 +345,8 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
           >
             <input
               type="radio"
-              name="eventStatus"
               value="draft"
-              checked={status === "draft"}
-              onChange={() => setStatus("draft")}
+              {...register("status")}
               className="w-4 h-4 text-amber-400 focus:ring-0"
             />
             <div>
@@ -322,7 +372,8 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
         <button
           type="submit"
           id="publishSubmitBtn"
-          className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/20 cursor-pointer"
+          disabled={isSubmitting}
+          className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/20 cursor-pointer disabled:opacity-60"
         >
           <span>{isEditing ? "Save Changes" : "Publish Event"}</span>
           <span className="w-5 h-5 rounded-full bg-[#0e0f17] text-[#d4f831] flex items-center justify-center text-[10px]">

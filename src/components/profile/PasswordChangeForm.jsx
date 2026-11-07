@@ -1,26 +1,29 @@
-import { useState } from "react";
-import { toast } from "react-toastify";
+import { useForm, useWatch } from "react-hook-form";
 import PasswordStrengthBar from "./PasswordStrengthBar";
 
 export default function PasswordChangeForm({ onSubmit }) {
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+  });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (newPassword !== confirmPassword) {
-      toast.error("New passwords do not match.");
-      return;
-    }
-    if (newPassword.length < 6) {
-      toast.error("New password must be at least 6 characters.");
-      return;
-    }
-    onSubmit({ currentPassword, newPassword, confirmPassword });
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+  const newPasswordValue = useWatch({ control, name: "newPassword" }) || "";
+
+  const onFormSubmit = (data) => {
+    onSubmit({
+      currentPassword: data.currentPassword,
+      newPassword: data.newPassword,
+    });
+    reset();
   };
 
   return (
@@ -37,59 +40,93 @@ export default function PasswordChangeForm({ onSubmit }) {
         <span className="text-xs text-[#7c5cfc] font-bold">4-Bar Meter</span>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-            Current Password
+            Current Password *
           </label>
           <input
             type="password"
-            required
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
+            {...register("currentPassword", {
+              required: "Current password is required",
+            })}
             placeholder="••••••••"
-            className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
+            className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white focus:outline-none transition ${
+              errors.currentPassword
+                ? "border-rose-500 focus:border-rose-500"
+                : "border-white/10 focus:border-[#d4f831]"
+            }`}
           />
+          {errors.currentPassword && (
+            <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+              {errors.currentPassword.message}
+            </p>
+          )}
         </div>
 
         {/* New Password with 4-Color Indicator */}
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-            New Password
+            New Password *
           </label>
           <input
             id="newPasswordInput"
             type="password"
-            required
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
+            {...register("newPassword", {
+              required: "New password is required",
+              minLength: {
+                value: 6,
+                message: "New password must be at least 6 characters",
+              },
+            })}
             placeholder="Enter new strong password"
-            className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
+            className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white focus:outline-none transition ${
+              errors.newPassword
+                ? "border-rose-500 focus:border-rose-500"
+                : "border-white/10 focus:border-[#d4f831]"
+            }`}
           />
+          {errors.newPassword && (
+            <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+              {errors.newPassword.message}
+            </p>
+          )}
 
-          <PasswordStrengthBar password={newPassword} />
+          <PasswordStrengthBar password={newPasswordValue} />
         </div>
 
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-            Confirm New Password
+            Confirm New Password *
           </label>
           <input
             type="password"
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            {...register("confirmPassword", {
+              required: "Please confirm your new password",
+              validate: (val) =>
+                val === newPasswordValue || "New passwords do not match",
+            })}
             placeholder="Re-type new password"
-            className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white focus:outline-none focus:border-[#d4f831] transition"
+            className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white focus:outline-none transition ${
+              errors.confirmPassword
+                ? "border-rose-500 focus:border-rose-500"
+                : "border-white/10 focus:border-[#d4f831]"
+            }`}
           />
+          {errors.confirmPassword && (
+            <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+              {errors.confirmPassword.message}
+            </p>
+          )}
         </div>
 
         <div className="pt-2">
           <button
             type="submit"
-            className="w-full py-4 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/20 flex items-center justify-center gap-2 cursor-pointer"
+            disabled={isSubmitting}
+            className="w-full py-4 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
-            <span>Update Password</span>
+            <span>{isSubmitting ? "Updating..." : "Update Password"}</span>
             <span className="w-5 h-5 rounded-full bg-[#0e0f17] text-[#d4f831] flex items-center justify-center">
               <svg
                 className="w-2.5 h-2.5"

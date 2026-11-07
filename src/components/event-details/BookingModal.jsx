@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { useForm } from "react-hook-form";
 
 export default function BookingModal({
   isOpen,
@@ -7,16 +8,26 @@ export default function BookingModal({
   event,
   onConfirmPayment,
 }) {
-  const [cardHolder, setCardHolder] = useState("Akash Ahmed");
-  const [billingCountry, setBillingCountry] = useState("BD");
-  const [cardNumber, setCardNumber] = useState("4242 4242 4242 4242");
-  const [cardExpiry, setCardExpiry] = useState("12/28");
-  const [cardCvc, setCardCvc] = useState("884");
-  const [billingZip, setBillingZip] = useState("1209");
-
   const handleClose = useCallback(() => {
     onClose();
   }, [onClose]);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      cardHolder: "Akash Ahmed",
+      billingCountry: "BD",
+      cardNumber: "4242 4242 4242 4242",
+      cardExpiry: "12/28",
+      cardCvc: "884",
+      billingZip: "1209",
+      note: "",
+    },
+  });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -41,16 +52,17 @@ export default function BookingModal({
   const priceNum = Number(event.price) || 0;
   const priceDisplay = priceNum === 0 ? "Free" : `$${priceNum.toFixed(2)}`;
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const onSubmit = (data) => {
     onConfirmPayment({
-      cardHolder,
-      billingCountry,
-      cardNumber,
-      cardExpiry,
-      cardCvc,
-      billingZip,
+      card_holder_name: data.cardHolder,
+      card_number: data.cardNumber.replace(/[\s-]/g, ""),
+      exp_date: data.cardExpiry,
+      cvc: data.cardCvc,
+      billing_postal_code: data.billingZip,
+      billing_country: data.billingCountry,
+      note: data.note,
     });
+    reset();
   };
 
   return createPortal(
@@ -112,7 +124,7 @@ export default function BookingModal({
         </div>
 
         {/* Stripe Input Fields Form */}
-        <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-3 space-y-2.5">
           {/* Row 1: Name on Card & Country */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
@@ -125,11 +137,20 @@ export default function BookingModal({
               <input
                 type="text"
                 id="cardHolder"
-                required
-                value={cardHolder}
-                onChange={(e) => setCardHolder(e.target.value)}
-                className="w-full text-xs bg-[#0e0f17] border border-white/10 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] focus:ring-1 focus:ring-[#d4f831] transition"
+                {...register("cardHolder", {
+                  required: "Cardholder name is required",
+                })}
+                className={`w-full text-xs bg-[#0e0f17] border rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none transition ${
+                  errors.cardHolder
+                    ? "border-rose-500 focus:border-rose-500"
+                    : "border-white/10 focus:border-[#d4f831]"
+                }`}
               />
+              {errors.cardHolder && (
+                <p className="text-rose-400 text-[10px] mt-0.5">
+                  {errors.cardHolder.message}
+                </p>
+              )}
             </div>
             <div>
               <label
@@ -140,8 +161,7 @@ export default function BookingModal({
               </label>
               <select
                 id="billingCountry"
-                value={billingCountry}
-                onChange={(e) => setBillingCountry(e.target.value)}
+                {...register("billingCountry")}
                 className="w-full text-xs bg-[#0e0f17] border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-[#d4f831] focus:ring-1 focus:ring-[#d4f831] transition"
               >
                 <option value="BD">Bangladesh</option>
@@ -181,11 +201,22 @@ export default function BookingModal({
               <input
                 type="text"
                 id="cardNumber"
-                required
+                {...register("cardNumber", {
+                  required: "Card number is required",
+                  validate: (val) => {
+                    const clean = val.replace(/[\s-]/g, "");
+                    return (
+                      (/^\d{12,19}$/.test(clean)) ||
+                      "Card number must be 12 to 19 digits"
+                    );
+                  },
+                })}
                 maxLength={19}
-                value={cardNumber}
-                onChange={(e) => setCardNumber(e.target.value)}
-                className="w-full font-mono text-xs bg-[#0e0f17] border border-white/10 rounded-xl px-3 py-2 pl-9 pr-8 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] focus:ring-1 focus:ring-[#d4f831] tracking-wider transition"
+                className={`w-full font-mono text-xs bg-[#0e0f17] border rounded-xl px-3 py-2 pl-9 pr-8 text-white placeholder-slate-500 focus:outline-none tracking-wider transition ${
+                  errors.cardNumber
+                    ? "border-rose-500 focus:border-rose-500"
+                    : "border-white/10 focus:border-[#d4f831]"
+                }`}
               />
               <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#d4f831]">
                 <svg
@@ -221,6 +252,11 @@ export default function BookingModal({
                 </svg>
               </span>
             </div>
+            {errors.cardNumber && (
+              <p className="text-rose-400 text-[10px] mt-0.5">
+                {errors.cardNumber.message}
+              </p>
+            )}
           </div>
 
           {/* Row 3: Expiry, CVC, Postal Code */}
@@ -235,12 +271,26 @@ export default function BookingModal({
               <input
                 type="text"
                 id="cardExpiry"
-                required
+                placeholder="MM/YY"
+                {...register("cardExpiry", {
+                  required: "Required",
+                  pattern: {
+                    value: /^(0[1-9]|1[0-2])\/\d{2}$/,
+                    message: "MM/YY format",
+                  },
+                })}
                 maxLength={5}
-                value={cardExpiry}
-                onChange={(e) => setCardExpiry(e.target.value)}
-                className="w-full font-mono text-xs bg-[#0e0f17] border border-white/10 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] focus:ring-1 focus:ring-[#d4f831] tracking-wider transition"
+                className={`w-full font-mono text-xs bg-[#0e0f17] border rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none tracking-wider transition ${
+                  errors.cardExpiry
+                    ? "border-rose-500 focus:border-rose-500"
+                    : "border-white/10 focus:border-[#d4f831]"
+                }`}
               />
+              {errors.cardExpiry && (
+                <p className="text-rose-400 text-[10px] mt-0.5">
+                  {errors.cardExpiry.message}
+                </p>
+              )}
             </div>
             <div>
               <label
@@ -252,12 +302,26 @@ export default function BookingModal({
               <input
                 type="text"
                 id="cardCvc"
-                required
+                placeholder="123"
+                {...register("cardCvc", {
+                  required: "Required",
+                  pattern: {
+                    value: /^\d{3,4}$/,
+                    message: "3-4 digits",
+                  },
+                })}
                 maxLength={4}
-                value={cardCvc}
-                onChange={(e) => setCardCvc(e.target.value)}
-                className="w-full font-mono text-xs bg-[#0e0f17] border border-white/10 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] focus:ring-1 focus:ring-[#d4f831] tracking-widest transition"
+                className={`w-full font-mono text-xs bg-[#0e0f17] border rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none tracking-widest transition ${
+                  errors.cardCvc
+                    ? "border-rose-500 focus:border-rose-500"
+                    : "border-white/10 focus:border-[#d4f831]"
+                }`}
               />
+              {errors.cardCvc && (
+                <p className="text-rose-400 text-[10px] mt-0.5">
+                  {errors.cardCvc.message}
+                </p>
+              )}
             </div>
             <div>
               <label
@@ -269,12 +333,39 @@ export default function BookingModal({
               <input
                 type="text"
                 id="billingZip"
-                required
-                value={billingZip}
-                onChange={(e) => setBillingZip(e.target.value)}
-                className="w-full text-xs bg-[#0e0f17] border border-white/10 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] focus:ring-1 focus:ring-[#d4f831] transition"
+                placeholder="1209"
+                {...register("billingZip", {
+                  required: "Required",
+                })}
+                className={`w-full text-xs bg-[#0e0f17] border rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none transition ${
+                  errors.billingZip
+                    ? "border-rose-500 focus:border-rose-500"
+                    : "border-white/10 focus:border-[#d4f831]"
+                }`}
               />
+              {errors.billingZip && (
+                <p className="text-rose-400 text-[10px] mt-0.5">
+                  {errors.billingZip.message}
+                </p>
+              )}
             </div>
+          </div>
+
+          {/* Participant Note */}
+          <div>
+            <label
+              htmlFor="note"
+              className="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1"
+            >
+              Participant Note (Optional)
+            </label>
+            <input
+              type="text"
+              id="note"
+              {...register("note")}
+              placeholder="e.g. Dietary requirements or learning goals"
+              className="w-full text-xs bg-[#0e0f17] border border-white/10 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] transition"
+            />
           </div>
 
           {/* Footer & Actions */}
@@ -306,7 +397,8 @@ export default function BookingModal({
               <button
                 type="submit"
                 id="submitPaymentBtn"
-                className="px-5 py-2.5 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/15 flex items-center gap-1.5 cursor-pointer"
+                disabled={isSubmitting}
+                className="px-5 py-2.5 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/15 flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 <span>Pay {priceDisplay} & Confirm</span>
                 <span className="w-3.5 h-3.5 rounded-full bg-[#0e0f17]/15 flex items-center justify-center text-[10px] font-bold">

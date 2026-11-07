@@ -1,29 +1,50 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useAuth } from "../hooks/useAuth";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
+  const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/";
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    clearErrors,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      email: "",
+      password: "",
+      rememberMe: false,
+    },
+  });
 
   const handleFillAttendee = () => {
-    setEmail("attendee@eventlws.com");
-    setPassword("password123");
+    setValue("email", "attendee@eventlws.com");
+    setValue("password", "password123");
+    clearErrors();
   };
 
   const handleFillOrganizer = () => {
-    setEmail("organizer@eventlws.com");
-    setPassword("password123");
+    setValue("email", "organizer@eventlws.com");
+    setValue("password", "password123");
+    clearErrors();
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Static navigation for Step 1
-    if (email.includes("organizer")) {
-      navigate("/organizer/dashboard");
-    } else {
-      navigate("/dashboard");
+  const onSubmit = async (data) => {
+    try {
+      const res = await login(data.email, data.password);
+      toast.success(`Welcome back, ${res.user?.name || "User"}!`);
+      navigate(from, { replace: true });
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+          "Failed to log in. Please check your credentials."
+      );
     }
   };
 
@@ -57,26 +78,39 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 relative">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 relative">
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-              Email Address
+              Email Address *
             </label>
             <input
               id="loginEmail"
               type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              {...register("email", {
+                required: "Email address is required",
+                pattern: {
+                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                  message: "Please enter a valid email address",
+                },
+              })}
               placeholder="name@example.com"
-              className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] transition"
+              className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white placeholder-slate-500 focus:outline-none transition ${
+                errors.email
+                  ? "border-rose-500 focus:border-rose-500"
+                  : "border-white/10 focus:border-[#d4f831]"
+              }`}
             />
+            {errors.email && (
+              <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+                {errors.email.message}
+              </p>
+            )}
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                Password
+                Password *
               </label>
               <a
                 href="#"
@@ -88,21 +122,29 @@ export default function LoginPage() {
             <input
               id="loginPassword"
               type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              {...register("password", {
+                required: "Password is required",
+              })}
               placeholder="••••••••"
-              className="w-full text-xs bg-[#12131e] border border-white/10 rounded-2xl p-4 text-white placeholder-slate-500 focus:outline-none focus:border-[#d4f831] transition"
+              className={`w-full text-xs bg-[#12131e] border rounded-2xl p-4 text-white placeholder-slate-500 focus:outline-none transition ${
+                errors.password
+                  ? "border-rose-500 focus:border-rose-500"
+                  : "border-white/10 focus:border-[#d4f831]"
+              }`}
             />
+            {errors.password && (
+              <p className="text-rose-400 text-[11px] mt-1 font-semibold">
+                {errors.password.message}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center justify-between text-xs pt-1">
             <label className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-white select-none">
               <input
                 type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded bg-[#12131e] border-white/10 text-[#d4f831] focus:ring-0"
+                {...register("rememberMe")}
+                className="w-4 h-4 rounded bg-[#12131e] border border-white/20 text-[#d4f831] focus:ring-0"
               />
               <span className="text-[11px]">Remember me</span>
             </label>
@@ -110,9 +152,10 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            className="w-full py-4 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/20 mt-3 flex items-center justify-center gap-2 cursor-pointer"
+            disabled={isSubmitting}
+            className="w-full py-4 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/20 flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
-            <span>Sign In</span>
+            <span>{isSubmitting ? "Signing In..." : "Sign In"}</span>
             <span className="w-5 h-5 rounded-full bg-[#0e0f17] text-[#d4f831] flex items-center justify-center">
               <svg
                 className="w-2.5 h-2.5"
@@ -131,45 +174,39 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Quick Demo Credentials */}
-        <div className="mt-6 p-3 bg-[#12131e] rounded-2xl border border-white/5 space-y-2">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center">
-            Quick Fill Test Accounts
+        {/* Quick Fill Credentials Bar */}
+        <div className="mt-6 pt-5 border-t border-white/5 space-y-2.5">
+          <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 text-center">
+            ⚡ Quick Fill Test Accounts
           </span>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={handleFillAttendee}
-              className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[10px] font-bold text-slate-300 hover:text-[#d4f831] transition text-center border border-white/5 cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] text-slate-300 font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              👤 Attendee Demo
+              <span>👤</span>
+              <span>Attendee</span>
             </button>
             <button
               type="button"
               onClick={handleFillOrganizer}
-              className="px-2.5 py-1.5 rounded-xl bg-[#7c5cfc]/15 hover:bg-[#7c5cfc]/25 text-[10px] font-bold text-[#7c5cfc] hover:text-white transition text-center border border-[#7c5cfc]/20 cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] text-slate-300 font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              🏢 Organizer Demo
+              <span>🏢</span>
+              <span>Organizer</span>
             </button>
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-white/5 text-center space-y-2 text-xs text-slate-400">
-          <p>
-            New to Event LWS?{" "}
-            <Link to="/register" className="font-bold text-[#d4f831] hover:underline">
-              Create an Account
-            </Link>
-          </p>
-          <p>
-            Hosting tech events?{" "}
-            <Link
-              to="/register-organizer"
-              className="font-bold text-[#7c5cfc] hover:underline"
-            >
-              Register Organization
-            </Link>
-          </p>
+        <div className="mt-6 text-center text-xs text-slate-400">
+          <span>Don&apos;t have an account? </span>
+          <Link
+            to="/register"
+            className="text-[#d4f831] font-bold hover:underline"
+          >
+            Join Free
+          </Link>
         </div>
       </div>
     </div>
