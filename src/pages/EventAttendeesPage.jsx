@@ -1,99 +1,36 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { STATIC_MOCK_EVENTS } from "../utils/constants";
 import AttendeesHeader from "../components/attendees-roster/AttendeesHeader";
 import AttendeesSearchBar from "../components/attendees-roster/AttendeesSearchBar";
 import AttendeesTable from "../components/attendees-roster/AttendeesTable";
-
-const MOCK_ATTENDEES = [
-  {
-    id: 1,
-    name: "Akash Ahmed",
-    cardholder_name: "Akash Ahmed",
-    email: "attendee@eventlws.com",
-    amount: 49.0,
-    card_brand: "VISA",
-    card_last4: "4242",
-    date: "2026-10-22",
-    note: "Looking forward to React 19 Actions and Compiler deep dive!",
-  },
-  {
-    id: 2,
-    name: "Ayesha Siddiqua",
-    cardholder_name: "Ayesha Siddiqua",
-    email: "ayesha.s@example.com",
-    amount: 49.0,
-    card_brand: "MASTERCARD",
-    card_last4: "5555",
-    date: "2026-10-22",
-    note: "Excited for the compiler deep dive.",
-  },
-  {
-    id: 3,
-    name: "Tanvir Hasan",
-    cardholder_name: "Tanvir Hasan",
-    email: "tanvir.hasan@example.com",
-    amount: 49.0,
-    card_brand: "VISA",
-    card_last4: "1111",
-    date: "2026-10-22",
-    note: "Attending from Chittagong!",
-  },
-  {
-    id: 4,
-    name: "Nafis Rahman",
-    cardholder_name: "Nafis Rahman",
-    email: "nafis.dev@example.com",
-    amount: 49.0,
-    card_brand: "AMEX",
-    card_last4: "0005",
-    date: "2026-10-22",
-    note: "Need certificate for corporate training reimbursement.",
-  },
-  {
-    id: 5,
-    name: "Priya Sharma",
-    cardholder_name: "Priya Sharma",
-    email: "priya.sharma@example.com",
-    amount: 49.0,
-    card_brand: "VISA",
-    card_last4: "4242",
-    date: "2026-10-22",
-    note: "UI performance is my top priority.",
-  },
-  {
-    id: 6,
-    name: "Mahmudul Haque",
-    cardholder_name: "Mahmudul Haque",
-    email: "mahmud.h@example.com",
-    amount: 49.0,
-    card_brand: "VISA",
-    card_last4: "4242",
-    date: "2026-10-22",
-    note: "Let's build scalable frontend systems.",
-  },
-];
+import useEventDetails from "../hooks/useEventDetails";
+import { useEventAttendees } from "../hooks/useOrganizerDashboard";
 
 export default function EventAttendeesPage() {
   const { id } = useParams();
+  const eventId = Number(id) || 1;
   const [searchQuery, setSearchQuery] = useState("");
-  const [attendees] = useState(MOCK_ATTENDEES);
 
-  const event =
-    STATIC_MOCK_EVENTS.find((e) => String(e.id) === String(id)) ||
-    STATIC_MOCK_EVENTS[0];
+  const { data: event, isLoading: isEventLoading } = useEventDetails(eventId);
+  const { data: attendees = [], isLoading: isAttendeesLoading } =
+    useEventAttendees(eventId);
 
-  const attendeesCount = event.booked_seats || 42;
-  const totalRevenue = (event.price || 49) * attendeesCount;
+  const attendeesCount = attendees.length;
+  const price = event?.price ? Number(event.price) : 0;
+  const totalRevenue = attendees.reduce(
+    (sum, a) => sum + (Number(a.amount_paid) || (Number(a.amount) || price)),
+    0
+  );
 
   const filteredAttendees = attendees.filter((a) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
+    const cardholder = a.card_holder_name || a.cardholder_name || "";
     return (
-      a.name.toLowerCase().includes(q) ||
-      a.email.toLowerCase().includes(q) ||
-      (a.cardholder_name && a.cardholder_name.toLowerCase().includes(q)) ||
+      (a.name && a.name.toLowerCase().includes(q)) ||
+      (a.email && a.email.toLowerCase().includes(q)) ||
+      cardholder.toLowerCase().includes(q) ||
       (a.card_last4 && a.card_last4.includes(q))
     );
   });
@@ -110,14 +47,14 @@ export default function EventAttendeesPage() {
       "Note",
     ];
     const rows = filteredAttendees.map((a) => [
-      a.id,
-      `"${a.name}"`,
-      `"${a.email}"`,
-      a.amount,
-      a.card_brand,
-      a.card_last4,
-      a.date,
-      `"${a.note || ""}"`,
+      a.registration_id || a.id,
+      `"${a.name || ""}"`,
+      `"${a.email || ""}"`,
+      a.amount_paid || a.amount || price,
+      a.card_brand || "VISA",
+      a.card_last4 || "4242",
+      a.registered_at || a.date || "",
+      `"${a.notes || a.note || ""}"`,
     ]);
     const csvContent =
       "data:text/csv;charset=utf-8," +
@@ -127,7 +64,7 @@ export default function EventAttendeesPage() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `attendees-event-${event.id || "roster"}.csv`
+      `attendees-event-${eventId || "roster"}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -135,11 +72,31 @@ export default function EventAttendeesPage() {
     toast.success("Attendees CSV exported successfully!");
   };
 
+  if (isEventLoading || isAttendeesLoading) {
+    return (
+      <main className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-20 text-center">
+        <div className="inline-block w-8 h-8 border-2 border-[#d4f831] border-t-transparent rounded-full animate-spin" />
+        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+          Loading attendees roster...
+        </p>
+      </main>
+    );
+  }
+
+  const displayEvent = event || {
+    id: eventId,
+    title: "Event Attendees Roster",
+    venue: "Dhaka",
+    date_time: new Date().toISOString(),
+    total_seats: 50,
+    price: 49.0,
+  };
+
   return (
     <main className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 flex-1 w-full space-y-8">
       {/* Event Header with confirmed RSVPs and Total Revenue */}
       <AttendeesHeader
-        event={event}
+        event={displayEvent}
         attendeesCount={attendeesCount}
         totalRevenue={totalRevenue}
       />

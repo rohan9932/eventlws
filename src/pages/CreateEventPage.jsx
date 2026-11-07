@@ -1,13 +1,17 @@
 import { useNavigate, Link } from "react-router-dom";
-import { toast } from "react-toastify";
 import EventForm from "../components/create-event/EventForm";
+import { useCreateEvent } from "../hooks/useOrganizerDashboard";
 
 export default function CreateEventPage() {
   const navigate = useNavigate();
+  const { mutate: createEvent, isPending } = useCreateEvent();
 
-  const handleCreateEvent = () => {
-    toast.success("Event created successfully!");
-    navigate("/organizer/events");
+  const handleCreateEvent = (formData) => {
+    createEvent(formData, {
+      onSuccess: () => {
+        navigate("/organizer/events");
+      },
+    });
   };
 
   return (
@@ -31,7 +35,11 @@ export default function CreateEventPage() {
         </p>
       </div>
 
-      <EventForm onSubmit={handleCreateEvent} isEditing={false} />
+      <EventForm
+        onSubmit={handleCreateEvent}
+        isEditing={false}
+        isSubmitting={isPending}
+      />
     </main>
   );
 }

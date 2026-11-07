@@ -10,11 +10,14 @@ export default function AttendeeTableRow({ attendee }) {
         .toUpperCase()
     : "AT";
 
-  const cardholderName = attendee.cardholder_name || attendee.name;
-  const amountStr = formatCurrency(attendee.amount || 49.0);
-  const brand = attendee.card_brand || "VISA";
+  const cardholderName =
+    attendee.card_holder_name || attendee.cardholder_name || attendee.name;
+  const amountVal = attendee.amount_paid ?? attendee.amount ?? 49.0;
+  const amountStr = formatCurrency(amountVal);
+  const brand = (attendee.card_brand || "VISA").toUpperCase();
   const last4 = attendee.card_last4 || "4242";
   const formattedDate = formatDate(attendee.registered_at || attendee.date);
+  const noteText = attendee.notes || attendee.note;
 
   return (
     <tr className="attendee-row hover:bg-white/[0.02] transition">
@@ -51,7 +54,7 @@ export default function AttendeeTableRow({ attendee }) {
       </td>
       <td className="p-4 text-slate-400">{formattedDate}</td>
       <td className="p-4 pr-6 sm:pr-8 italic text-slate-300 max-w-xs">
-        {attendee.note ? `"${attendee.note}"` : "—"}
+        {noteText ? `"${noteText}"` : "—"}
       </td>
     </tr>
   );

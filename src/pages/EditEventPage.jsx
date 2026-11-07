@@ -1,20 +1,32 @@
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { toast } from "react-toastify";
-import { STATIC_MOCK_EVENTS } from "../utils/constants";
 import EventForm from "../components/create-event/EventForm";
+import useEventDetails from "../hooks/useEventDetails";
+import { useUpdateEvent } from "../hooks/useOrganizerDashboard";
 
 export default function EditEventPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { data: event, isLoading } = useEventDetails(id);
+  const { mutate: updateEvent, isPending } = useUpdateEvent(id);
 
-  const event =
-    STATIC_MOCK_EVENTS.find((e) => String(e.id) === String(id)) ||
-    STATIC_MOCK_EVENTS[0];
-
-  const handleUpdateEvent = () => {
-    toast.success("Event updated successfully!");
-    navigate("/organizer/events");
+  const handleUpdateEvent = (formData) => {
+    updateEvent(formData, {
+      onSuccess: () => {
+        navigate("/organizer/events");
+      },
+    });
   };
+
+  if (isLoading) {
+    return (
+      <main className="max-w-5xl xl:max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-20 text-center">
+        <div className="inline-block w-8 h-8 border-2 border-[#d4f831] border-t-transparent rounded-full animate-spin" />
+        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+          Loading event details...
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="max-w-5xl xl:max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 flex-1 w-full space-y-8">
@@ -41,6 +53,7 @@ export default function EditEventPage() {
         initialValues={event}
         onSubmit={handleUpdateEvent}
         isEditing={true}
+        isSubmitting={isPending}
       />
     </main>
   );
