@@ -29,9 +29,10 @@ export default function AuthProvider({ children }) {
       }
       try {
         const res = await api.get("/auth/me");
-        if (res.data?.user) {
-          setUser(res.data.user);
-          localStorage.setItem("user", JSON.stringify(res.data.user));
+        const userData = res.data?.user || res.data;
+        if (userData?.id) {
+          setUser(userData);
+          localStorage.setItem("user", JSON.stringify(userData));
         }
       } catch {
         // If verify fails, tokens might be expired, let interceptor handle or keep local
