@@ -15,6 +15,7 @@ import {
   useRegisterEvent,
   useCancelRegistration,
 } from "../hooks/useRegistrations";
+import { useCreateComment, useDeleteComment } from "../hooks/useComments";
 import { useAuth } from "../hooks/useAuth";
 
 export default function EventDetailsPage() {
@@ -24,6 +25,8 @@ export default function EventDetailsPage() {
   const { mutate: toggleBookmark } = useToggleBookmark();
   const { mutate: registerEvent } = useRegisterEvent();
   const { mutate: cancelRegistration } = useCancelRegistration();
+  const { mutate: createComment } = useCreateComment(id);
+  const { mutate: deleteComment } = useDeleteComment(id);
 
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedOrganizer, setSelectedOrganizer] = useState(null);
@@ -76,12 +79,16 @@ export default function EventDetailsPage() {
     }
   };
 
-  const handleSubmitComment = () => {
-    // Will be wired to useCreateComment in subtask 5.5
+  const handleSubmitComment = (content) => {
+    if (!user) {
+      toast.info("Please sign in to post a comment.");
+      return;
+    }
+    createComment(content);
   };
 
-  const handleDeleteComment = () => {
-    // Will be wired to useDeleteComment in subtask 5.5
+  const handleDeleteComment = (commentId) => {
+    deleteComment(commentId);
   };
 
   if (isLoading) {
@@ -133,7 +140,12 @@ export default function EventDetailsPage() {
 
           {/* Discussions & Comments */}
           <CommentList
-            comments={event.comments || []}
+            comments={(event.comments || []).map((c) => ({
+              ...c,
+              can_delete: Boolean(
+                user && (c.user_id === user.id || user.role === "organizer")
+              ),
+            }))}
             onSubmitComment={handleSubmitComment}
             onDeleteComment={handleDeleteComment}
           />
