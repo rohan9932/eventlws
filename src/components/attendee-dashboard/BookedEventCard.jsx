@@ -20,12 +20,16 @@ function getCategoryBadgeClass(category) {
 }
 
 export default function BookedEventCard({ event, onCancel }) {
+  const targetId = event.id || event.event_id;
   const hostName =
     event.organizer_name || event.organizer?.name || "Reactive Accelerator Community";
   const formattedDateTime = formatDateTime(event.date_time);
+  const brand = event.card_brand ? event.card_brand.toUpperCase() : "Card";
+  const last4 = event.card_last4 || "4242";
+  const amount = event.amount_paid ?? event.price;
   const paymentText =
-    event.price && Number(event.price) > 0
-      ? `💳 PAID $${Number(event.price).toFixed(2)} • Visa •••• 4242`
+    amount && Number(amount) > 0
+      ? `💳 PAID $${Number(amount).toFixed(2)} • ${brand} •••• ${last4}`
       : "💳 FREE RSVP • Confirmed";
 
   return (
@@ -62,14 +66,14 @@ export default function BookedEventCard({ event, onCancel }) {
       </div>
       <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
         <Link
-          to={`/events/${event.id}`}
+          to={`/events/${targetId}`}
           className="px-5 py-2.5 rounded-full bg-[#12131e] border border-white/10 hover:border-[#d4f831] text-xs font-bold uppercase tracking-wider text-white transition"
         >
           View Event
         </Link>
         <button
           type="button"
-          onClick={() => onCancel(event.id)}
+          onClick={() => onCancel(targetId)}
           className="px-5 py-2.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
         >
           Cancel Seat

@@ -11,6 +11,10 @@ import CommentList from "../components/event-details/CommentList";
 import OrganizerModal from "../components/common/OrganizerModal";
 import useEventDetails from "../hooks/useEventDetails";
 import { useToggleBookmark } from "../hooks/useBookmarks";
+import {
+  useRegisterEvent,
+  useCancelRegistration,
+} from "../hooks/useRegistrations";
 import { useAuth } from "../hooks/useAuth";
 
 export default function EventDetailsPage() {
@@ -18,6 +22,8 @@ export default function EventDetailsPage() {
   const { user } = useAuth();
   const { data: event, isLoading, isError } = useEventDetails(id);
   const { mutate: toggleBookmark } = useToggleBookmark();
+  const { mutate: registerEvent } = useRegisterEvent();
+  const { mutate: cancelRegistration } = useCancelRegistration();
 
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedOrganizer, setSelectedOrganizer] = useState(null);
@@ -40,6 +46,10 @@ export default function EventDetailsPage() {
   };
 
   const handleBookSeat = () => {
+    if (!user) {
+      toast.info("Please sign in as an attendee to book a seat.");
+      return;
+    }
     setIsBookingOpen(true);
   };
 
@@ -47,14 +57,23 @@ export default function EventDetailsPage() {
     setIsBookingOpen(false);
   };
 
-  const handleConfirmPayment = () => {
-    // Will be wired to useRegisterEvent in subtask 5.4
-    setIsBookingOpen(false);
-    toast.success("Payment successful! Seat booking confirmed.");
+  const handleConfirmPayment = (cardPayload) => {
+    registerEvent(
+      { eventId: event.id, payload: cardPayload },
+      {
+        onSuccess: () => {
+          setIsBookingOpen(false);
+        },
+      }
+    );
   };
 
   const handleCancelRegistration = () => {
-    // Will be wired to useCancelRegistration in subtask 5.4
+    if (
+      window.confirm("Are you sure you want to cancel your seat registration?")
+    ) {
+      cancelRegistration(event.id);
+    }
   };
 
   const handleSubmitComment = () => {

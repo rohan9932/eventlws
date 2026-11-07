@@ -1,12 +1,13 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { toast } from "react-toastify";
-import { STATIC_MOCK_EVENTS } from "../utils/constants";
 import AttendeeProfileBanner from "../components/attendee-dashboard/AttendeeProfileBanner";
 import AttendeeMetrics from "../components/attendee-dashboard/AttendeeMetrics";
 import BookedEventsTab from "../components/attendee-dashboard/BookedEventsTab";
 import SavedEventsTab from "../components/attendee-dashboard/SavedEventsTab";
 import { useBookmarks, useToggleBookmark } from "../hooks/useBookmarks";
+import {
+  useUserRegistrations,
+  useCancelRegistration,
+} from "../hooks/useRegistrations";
 import { useAuth } from "../hooks/useAuth";
 
 export default function AttendeeDashboardPage() {
@@ -14,10 +15,8 @@ export default function AttendeeDashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") === "saved" ? "saved" : "bookings";
 
-  // Booked events will be wired to useUserRegistrations in subtask 5.4
-  const [bookedEvents, setBookedEvents] = useState(() =>
-    STATIC_MOCK_EVENTS.slice(0, 5)
-  );
+  const { data: bookedEvents = [] } = useUserRegistrations();
+  const { mutate: cancelRegistration } = useCancelRegistration();
 
   const { data: savedEvents = [] } = useBookmarks();
   const { mutate: toggleBookmark } = useToggleBookmark();
@@ -31,8 +30,11 @@ export default function AttendeeDashboardPage() {
   };
 
   const handleCancelBooking = (eventId) => {
-    setBookedEvents((prev) => prev.filter((event) => event.id !== eventId));
-    toast.info("Seat registration cancelled successfully.");
+    if (
+      window.confirm("Are you sure you want to cancel your seat registration?")
+    ) {
+      cancelRegistration(eventId);
+    }
   };
 
   const handleRemoveBookmark = (eventId) => {

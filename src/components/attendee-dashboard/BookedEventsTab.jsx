@@ -31,7 +31,11 @@ export default function BookedEventsTab({ events, onCancel }) {
   return (
     <div id="tabContentBookings" className="space-y-4">
       {events.map((event) => (
-        <BookedEventCard key={event.id} event={event} onCancel={onCancel} />
+        <BookedEventCard
+          key={event.registration_id || event.id || event.event_id}
+          event={event}
+          onCancel={onCancel}
+        />
       ))}
     </div>
   );
