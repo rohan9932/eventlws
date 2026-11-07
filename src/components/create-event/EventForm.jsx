@@ -6,6 +6,7 @@ import { CATEGORIES, VENUES } from "../../utils/constants";
 import BannerUploadSection from "./BannerUploadSection";
 import SpeakersBuilder from "./SpeakersBuilder";
 import { uploadEventBanner } from "../../utils/upload";
+import { LoadingSpinner } from "../common/LoadingSpinner";
 
 export default function EventForm({ initialValues, onSubmit, isEditing }) {
   const {
@@ -392,10 +393,19 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
           disabled={isSubmitting}
           className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/20 cursor-pointer disabled:opacity-60"
         >
-          <span>{isEditing ? "Save Changes" : "Publish Event"}</span>
-          <span className="w-5 h-5 rounded-full bg-[#0e0f17] text-[#d4f831] flex items-center justify-center text-[10px]">
-            ↗
+          {isSubmitting && <LoadingSpinner size="sm" />}
+          <span>
+            {isSubmitting
+              ? "Saving..."
+              : isEditing
+              ? "Save Changes"
+              : "Publish Event"}
           </span>
+          {!isSubmitting && (
+            <span className="w-5 h-5 rounded-full bg-[#0e0f17] text-[#d4f831] flex items-center justify-center text-[10px]">
+              ↗
+            </span>
+          )}
         </button>
       </div>
     </form>

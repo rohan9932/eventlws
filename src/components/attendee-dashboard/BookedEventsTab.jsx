@@ -13,7 +13,7 @@ export default function BookedEventsTab({ events, onCancel }) {
             No Booked Events Yet
           </h3>
           <p className="text-xs text-slate-400 max-w-md mx-auto">
-            You haven&apos;t reserved any seats yet. Discover upcoming workshops and secure your digital pass!
+            You haven&apos;t booked any event seats yet. Discover upcoming workshops and secure your digital pass!
           </p>
         </div>
         <div>

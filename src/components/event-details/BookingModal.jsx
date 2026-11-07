@@ -1,6 +1,7 @@
 import { useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useForm } from "react-hook-form";
+import { LoadingSpinner } from "../common/LoadingSpinner";
 
 export default function BookingModal({
   isOpen,
@@ -400,10 +401,19 @@ export default function BookingModal({
                 disabled={isSubmitting}
                 className="px-5 py-2.5 rounded-full bg-[#d4f831] hover:bg-[#c5ea24] text-[#0e0f17] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[#d4f831]/15 flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
-                <span>Pay {priceDisplay} & Confirm</span>
-                <span className="w-3.5 h-3.5 rounded-full bg-[#0e0f17]/15 flex items-center justify-center text-[10px] font-bold">
-                  ↗
-                </span>
+                {isSubmitting ? (
+                  <>
+                    <LoadingSpinner size="sm" />
+                    <span>Processing Payment...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Pay {priceDisplay} & Confirm</span>
+                    <span className="w-3.5 h-3.5 rounded-full bg-[#0e0f17]/15 flex items-center justify-center text-[10px] font-bold">
+                      ↗
+                    </span>
+                  </>
+                )}
               </button>
             </div>
           </div>

@@ -22,7 +22,7 @@ export default function HomePage() {
 
   const PAGE_SIZE = 6;
 
-  const { data } = useEvents({
+  const { data, isLoading } = useEvents({
     page: currentPage,
     limit: PAGE_SIZE,
     category: selectedCategory === "All" ? undefined : selectedCategory,
@@ -116,6 +116,7 @@ export default function HomePage() {
         <EventGrid
           events={events}
           viewMode={viewMode}
+          isLoading={isLoading}
           onOpenOrganizer={handleOpenOrganizer}
           onToggleBookmark={handleToggleBookmark}
         />

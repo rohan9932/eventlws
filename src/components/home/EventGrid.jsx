@@ -1,11 +1,28 @@
 import EventCard from "./EventCard";
+import { EventCardSkeleton } from "../common/LoadingSpinner";
 
 export default function EventGrid({
   events,
   viewMode,
+  isLoading,
   onOpenOrganizer,
   onToggleBookmark,
 }) {
+  if (isLoading) {
+    const containerClass =
+      viewMode === "list"
+        ? "events-container-list space-y-4"
+        : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6";
+
+    return (
+      <div className={containerClass}>
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <EventCardSkeleton key={i} viewMode={viewMode} />
+        ))}
+      </div>
+    );
+  }
+
   if (events.length === 0) {
     return (
       <div className="py-20 text-center rounded-3xl bg-[#171825]/50 border border-white/5 p-8">
@@ -16,8 +33,7 @@ export default function EventGrid({
           No Upcoming Events Found
         </h3>
         <p className="text-xs text-slate-400 max-w-sm mx-auto">
-          We couldn't find any workshops matching your current filters. Try
-          selecting another category or venue.
+          No upcoming events found matching your filters. Try selecting another category or venue.
         </p>
       </div>
     );

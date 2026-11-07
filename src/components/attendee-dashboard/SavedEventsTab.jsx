@@ -31,7 +31,7 @@ export default function SavedEventsTab({ events, onRemoveBookmark }) {
             No Saved Events
           </h3>
           <p className="text-xs text-slate-400 max-w-md mx-auto">
-            You haven&apos;t bookmarked any workshops yet. Save events you&apos;re interested in to easily access them here.
+            No bookmarked workshops yet. Save events you&apos;re interested in to easily access them here.
           </p>
         </div>
         <div>

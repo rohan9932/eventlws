@@ -9,6 +9,8 @@ import SeatReservationWidget from "../components/event-details/SeatReservationWi
 import BookingModal from "../components/event-details/BookingModal";
 import CommentList from "../components/event-details/CommentList";
 import OrganizerModal from "../components/common/OrganizerModal";
+import { EventDetailsSkeleton } from "../components/common/LoadingSpinner";
+import ErrorFallback from "../components/common/ErrorFallback";
 import useEventDetails from "../hooks/useEventDetails";
 import { useToggleBookmark } from "../hooks/useBookmarks";
 import {
@@ -92,20 +94,16 @@ export default function EventDetailsPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-20 text-center">
-        <div className="inline-block w-8 h-8 border-2 border-[#d4f831] border-t-transparent rounded-full animate-spin" />
-        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
-          Loading event details...
-        </p>
-      </div>
-    );
+    return <EventDetailsSkeleton />;
   }
 
   if (isError || !event) {
     return (
-      <div className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-20 text-center">
-        <p className="text-xl font-bold text-white">Event not found</p>
+      <div className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-16 text-center">
+        <ErrorFallback
+          message="We could not retrieve details for this event. It may have been removed or you may have followed an outdated link."
+          onRetry={() => window.location.reload()}
+        />
         <Link
           to="/"
           className="inline-block mt-4 text-xs font-bold uppercase tracking-wider text-[#d4f831] hover:underline"

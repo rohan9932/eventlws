@@ -5,9 +5,9 @@ export default function AttendeesTable({ attendees }) {
     <div className="bg-[#171825] border border-white/5 rounded-[2.5rem] overflow-hidden shadow-2xl">
       {attendees.length === 0 ? (
         <div className="p-12 text-center text-slate-400 space-y-2">
-          <p className="text-sm font-bold text-white">No participants found</p>
+          <p className="text-sm font-bold text-white">No participants registered yet</p>
           <p className="text-xs text-slate-500">
-            No attendees match your search query.
+            No attendees match your search query or have registered for this event yet.
           </p>
         </div>
       ) : (
@@ -27,7 +27,10 @@ export default function AttendeesTable({ attendees }) {
               className="divide-y divide-white/5 text-slate-300"
             >
               {attendees.map((attendee) => (
-                <AttendeeTableRow key={attendee.id} attendee={attendee} />
+                <AttendeeTableRow
+                  key={attendee.registration_id || attendee.id || attendee.user_id}
+                  attendee={attendee}
+                />
               ))}
             </tbody>
           </table>
