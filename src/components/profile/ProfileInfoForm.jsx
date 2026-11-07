@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "react-toastify";
 import { resolveImageUrl } from "../../utils/formatters";
+import { uploadProfileImage } from "../../utils/upload";
 
 export default function ProfileInfoForm({ user, onSave }) {
   const fileInputRef = useRef(null);
@@ -32,11 +33,20 @@ export default function ProfileInfoForm({ user, onSave }) {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      setValue("avatar", url, { shouldDirty: true });
+      try {
+        const result = await uploadProfileImage(file, user?.id);
+        if (result?.url) {
+          setValue("avatar", result.url, { shouldDirty: true });
+          toast.success("Profile avatar uploaded!");
+        }
+      } catch {
+        const url = URL.createObjectURL(file);
+        setValue("avatar", url, { shouldDirty: true });
+        toast.info("Using local preview for avatar.");
+      }
     }
   };
 

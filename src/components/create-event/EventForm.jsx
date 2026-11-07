@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
+import { toast } from "react-toastify";
 import { CATEGORIES, VENUES } from "../../utils/constants";
 import BannerUploadSection from "./BannerUploadSection";
 import SpeakersBuilder from "./SpeakersBuilder";
+import { uploadEventBanner } from "../../utils/upload";
 
 export default function EventForm({ initialValues, onSubmit, isEditing }) {
   const {
@@ -61,9 +63,24 @@ export default function EventForm({ initialValues, onSubmit, isEditing }) {
     setValue("banner_url", url, { shouldValidate: true });
   };
 
-  const handleFileSelect = (file) => {
-    const url = URL.createObjectURL(file);
-    setValue("banner_url", url, { shouldValidate: true });
+  const handleFileSelect = async (file) => {
+    try {
+      const result = await uploadEventBanner(file);
+      if (result?.url) {
+        setValue("banner_url", result.url, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+        toast.success("Event banner uploaded successfully!");
+      }
+    } catch {
+      const url = URL.createObjectURL(file);
+      setValue("banner_url", url, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+      toast.info("Using local preview for banner image.");
+    }
   };
 
   const handleAddSpeaker = () => {
