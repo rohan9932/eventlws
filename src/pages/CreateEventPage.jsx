@@ -1,7 +1,37 @@
+import { useNavigate, Link } from "react-router-dom";
+import { toast } from "react-toastify";
+import EventForm from "../components/create-event/EventForm";
+
 export default function CreateEventPage() {
+  const navigate = useNavigate();
+
+  const handleCreateEvent = () => {
+    toast.success("Event created successfully!");
+    navigate("/organizer/events");
+  };
+
   return (
-    <div className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-6">
-      <h1 className="text-2xl font-bold">Create Event Page</h1>
-    </div>
+    <main className="max-w-5xl xl:max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 flex-1 w-full space-y-8">
+      <div>
+        <Link
+          to="/organizer/dashboard"
+          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#d4f831] hover:underline mb-2"
+        >
+          <span>←</span>
+          <span>Back to Dashboard</span>
+        </Link>
+        <h1 className="text-3xl font-black uppercase text-white tracking-tight">
+          Create New{" "}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-[#d4f831]">
+            Tech Event
+          </span>
+        </h1>
+        <p className="text-xs text-slate-400 mt-1">
+          Publish an upcoming workshop, meetup, or conference for the developer community
+        </p>
+      </div>
+
+      <EventForm onSubmit={handleCreateEvent} isEditing={false} />
+    </main>
   );
 }
