@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
 import HeroSection from "../components/home/HeroSection";
 import DigitalPassPreview from "../components/home/DigitalPassPreview";
 import FilterToolbar from "../components/home/FilterToolbar";
@@ -7,8 +8,11 @@ import EventGrid from "../components/home/EventGrid";
 import Pagination from "../components/home/Pagination";
 import OrganizerModal from "../components/common/OrganizerModal";
 import useEvents from "../hooks/useEvents";
+import { useToggleBookmark } from "../hooks/useBookmarks";
+import { useAuth } from "../hooks/useAuth";
 
 export default function HomePage() {
+  const { user } = useAuth();
   const [viewMode, setViewMode] = useState("grid");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedVenue, setSelectedVenue] = useState("all");
@@ -26,13 +30,18 @@ export default function HomePage() {
     sort: sortBy,
   });
 
+  const { mutate: toggleBookmark } = useToggleBookmark();
+
   const events = data?.events || [];
   const totalEvents = data?.pagination?.total ?? events.length;
   const totalPages = data?.pagination?.totalPages ?? 1;
 
   const handleToggleBookmark = (id) => {
-    // Will be wired to useToggleBookmark in subtask 5.3
-    console.log("Toggle bookmark for event", id);
+    if (!user) {
+      toast.info("Please sign in to bookmark events.");
+      return;
+    }
+    toggleBookmark(id);
   };
 
   const handleOpenOrganizer = (organizer) => {

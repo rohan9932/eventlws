@@ -10,16 +10,26 @@ import BookingModal from "../components/event-details/BookingModal";
 import CommentList from "../components/event-details/CommentList";
 import OrganizerModal from "../components/common/OrganizerModal";
 import useEventDetails from "../hooks/useEventDetails";
+import { useToggleBookmark } from "../hooks/useBookmarks";
+import { useAuth } from "../hooks/useAuth";
 
 export default function EventDetailsPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const { data: event, isLoading, isError } = useEventDetails(id);
+  const { mutate: toggleBookmark } = useToggleBookmark();
 
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedOrganizer, setSelectedOrganizer] = useState(null);
 
   const handleToggleBookmark = () => {
-    // Will be wired to useToggleBookmark in subtask 5.3
+    if (!user) {
+      toast.info("Please sign in to bookmark events.");
+      return;
+    }
+    if (event?.id) {
+      toggleBookmark(event.id);
+    }
   };
 
   const handleShareLink = () => {

@@ -6,18 +6,21 @@ import AttendeeProfileBanner from "../components/attendee-dashboard/AttendeeProf
 import AttendeeMetrics from "../components/attendee-dashboard/AttendeeMetrics";
 import BookedEventsTab from "../components/attendee-dashboard/BookedEventsTab";
 import SavedEventsTab from "../components/attendee-dashboard/SavedEventsTab";
+import { useBookmarks, useToggleBookmark } from "../hooks/useBookmarks";
+import { useAuth } from "../hooks/useAuth";
 
 export default function AttendeeDashboardPage() {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") === "saved" ? "saved" : "bookings";
 
-  // Mock initial state for attendee dashboard
+  // Booked events will be wired to useUserRegistrations in subtask 5.4
   const [bookedEvents, setBookedEvents] = useState(() =>
     STATIC_MOCK_EVENTS.slice(0, 5)
   );
-  const [savedEvents, setSavedEvents] = useState(() =>
-    STATIC_MOCK_EVENTS.filter((e) => e.is_bookmarked || [2, 5, 6].includes(e.id))
-  );
+
+  const { data: savedEvents = [] } = useBookmarks();
+  const { mutate: toggleBookmark } = useToggleBookmark();
 
   const handleTabChange = (tab) => {
     if (tab === "saved") {
@@ -33,18 +36,17 @@ export default function AttendeeDashboardPage() {
   };
 
   const handleRemoveBookmark = (eventId) => {
-    setSavedEvents((prev) => prev.filter((event) => event.id !== eventId));
-    toast.info("Removed from saved workshops.");
+    toggleBookmark(eventId);
   };
 
   return (
     <main className="max-w-[1440px] xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 flex-1 w-full space-y-10">
       {/* User Profile Banner Card */}
       <AttendeeProfileBanner
-        name="Akash Ahmed"
-        email="attendee@eventlws.com"
-        bio="Frontend developer enthusiastic about modern React ecosystem."
-        avatar=""
+        name={user?.name || "Attendee"}
+        email={user?.email || "attendee@eventlws.com"}
+        bio={user?.bio || "Frontend developer enthusiastic about modern React ecosystem."}
+        avatar={user?.avatar || ""}
       />
 
       {/* 3 Metrics Overview Cards */}
