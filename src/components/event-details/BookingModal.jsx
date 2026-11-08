@@ -2,6 +2,7 @@ import { useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useForm } from "react-hook-form";
 import { LoadingSpinner } from "../common/LoadingSpinner";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function BookingModal({
   isOpen,
@@ -13,6 +14,8 @@ export default function BookingModal({
     onClose();
   }, [onClose]);
 
+  const { user } = useAuth();
+
   const {
     register,
     handleSubmit,
@@ -20,7 +23,7 @@ export default function BookingModal({
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
-      cardHolder: "Akash Ahmed",
+      cardHolder: user.name,
       billingCountry: "BD",
       cardNumber: "4242 4242 4242 4242",
       cardExpiry: "12/28",
