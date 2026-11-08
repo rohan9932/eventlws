@@ -41,21 +41,17 @@ EventLWS provides an end-to-end event discovery, seat reservation, and hosting e
 5. [🪝 Custom Hooks Reference](#-custom-hooks-reference)
 6. [🧩 Component Hierarchy](#-component-hierarchy)
 7. [🚦 Routing & Access Control](#-routing--access-control)
-8. [🔌 Backend Integration & REST API](#-backend-integration--rest-api)
-   - [Axios HTTP Client & Interceptors](#axios-http-client--interceptors)
-   - [Database Schema (SQLite3)](#database-schema-sqlite3)
-   - [Comprehensive API Endpoint Reference](#comprehensive-api-endpoint-reference)
-9. [🚀 Getting Started & Setup](#-getting-started--setup)
+8. [🚀 Getting Started & Setup](#-getting-started--setup)
    - [Prerequisites](#prerequisites)
    - [1. Backend Setup](#1-backend-setup)
    - [2. Frontend Setup](#2-frontend-setup)
    - [3. Pre-Configured Test Accounts](#3-pre-configured-test-accounts)
-10. [🧪 Postman Collection & Testing](#-postman-collection--testing)
-11. [📄 License & Authors](#-license--authors)
+9. [🧪 Postman Collection & Testing](#-postman-collection--testing)
+10. [📄 License & Authors](#-license--authors)
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 ### 1. Role-Based Authentication & Navigation
 - **Dual User Personas**: Native support for **Attendees** and **Organizers** with distinct registration paths and tailored capabilities.
@@ -138,7 +134,7 @@ EventLWS provides an end-to-end event discovery, seat reservation, and hosting e
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 ### Frontend Core
 | Technology | Version | Purpose |
@@ -166,7 +162,7 @@ EventLWS provides an end-to-end event discovery, seat reservation, and hosting e
 
 ---
 
-## 🏗️ Project Architecture
+## Project Architecture
 
 ### System Architecture Diagram
 
@@ -383,7 +379,7 @@ Assignment 5/
 
 ---
 
-## 🌐 Context & Providers
+## Context & Providers
 
 ### AuthContext & AuthProvider
 The authentication system is managed via [AuthContext.js](file:///Volumes/Mac%20Drive/rnextProjects/Assignment%205/frontend/src/context/AuthContext.js) and [AuthProvider.jsx](file:///Volumes/Mac%20Drive/rnextProjects/Assignment%205/frontend/src/provider/AuthProvider.jsx).
@@ -426,7 +422,7 @@ Provides centralized asynchronous state caching, query invalidation, and dedupli
 
 ---
 
-## 🪝 Custom Hooks Reference
+## Custom Hooks Reference
 
 All custom hooks are encapsulated in `frontend/src/hooks/` and follow strict functional paradigms:
 
@@ -455,7 +451,7 @@ All custom hooks are encapsulated in `frontend/src/hooks/` and follow strict fun
 
 ---
 
-## 🧩 Component Hierarchy
+## Component Hierarchy
 
 The UI is modularized into isolated, reusable functional components:
 
@@ -536,7 +532,7 @@ App
 
 ---
 
-## 🚦 Routing & Access Control
+## Routing & Access Control
 
 Routing is implemented in [App.jsx](file:///Volumes/Mac%20Drive/rnextProjects/Assignment%205/frontend/src/App.jsx) using declarative React Router v7:
 
@@ -576,7 +572,7 @@ Routing is implemented in [App.jsx](file:///Volumes/Mac%20Drive/rnextProjects/As
 
 ---
 
-## 🔌 Backend Integration & REST API
+## Backend Integration & REST API
 
 ### Axios HTTP Client & Interceptors
 The application uses a pre-configured Axios client located at [frontend/src/utils/api.js](file:///Volumes/Mac%20Drive/rnextProjects/Assignment%205/frontend/src/utils/api.js).
@@ -592,153 +588,8 @@ The application uses a pre-configured Axios client located at [frontend/src/util
   ```
 - **Response Interceptor (Automatic Token Refresh)**: Listens for `401 Unauthorized` responses. If a token expires during an active session, it catches the error, calls `/auth/refresh` using the `refreshToken`, updates the stored credentials, and retries the original request seamlessly without interrupting the user.
 
----
 
-### Database Schema (SQLite3)
-
-The persistent database is initialized in [api/db.js](file:///Volumes/Mac%20Drive/rnextProjects/Assignment%205/api/db.js) with 6 core tables:
-
-```mermaid
-erDiagram
-    USERS ||--o{ EVENTS : hosts
-    USERS ||--o{ REGISTRATIONS : reserves
-    USERS ||--o{ BOOKMARKS : saves
-    USERS ||--o{ COMMENTS : writes
-    EVENTS ||--o{ SPEAKERS : features
-    EVENTS ||--o{ REGISTRATIONS : registers
-    EVENTS ||--o{ BOOKMARKS : bookmarked_by
-    EVENTS ||--o{ COMMENTS : reviewed_by
-
-    USERS {
-        INTEGER id PK
-        TEXT name
-        TEXT email UK
-        TEXT password
-        TEXT role "attendee | organizer"
-        TEXT avatar
-        TEXT bio
-        TEXT website
-        TEXT created_at
-    }
-
-    EVENTS {
-        INTEGER id PK
-        INTEGER organizer_id FK
-        TEXT title
-        TEXT description
-        TEXT category
-        TEXT venue
-        TEXT date
-        TEXT start_time
-        TEXT end_time
-        REAL price
-        INTEGER capacity
-        INTEGER registered_count
-        TEXT banner
-        TEXT status "draft | published"
-        TEXT created_at
-    }
-
-    SPEAKERS {
-        INTEGER id PK
-        INTEGER event_id FK
-        TEXT name
-        TEXT role
-        TEXT company
-        TEXT photo
-        TEXT bio
-        TEXT social_url
-    }
-
-    REGISTRATIONS {
-        INTEGER id PK
-        INTEGER user_id FK
-        INTEGER event_id FK
-        TEXT ticket_id UK
-        TEXT status "confirmed | cancelled"
-        REAL paid_amount
-        TEXT card_last4
-        TEXT registered_at
-    }
-
-    BOOKMARKS {
-        INTEGER id PK
-        INTEGER user_id FK
-        INTEGER event_id FK
-        TEXT created_at
-    }
-
-    COMMENTS {
-        INTEGER id PK
-        INTEGER user_id FK
-        INTEGER event_id FK
-        TEXT content
-        TEXT created_at
-    }
-```
-
----
-
-### Comprehensive API Endpoint Reference
-
-**Base URL**: `http://localhost:5001/api`
-
-#### 1. Authentication & User Profile
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/auth/register` | Public | Register new attendee (`name`, `email`, `password`) |
-| `POST` | `/auth/register-organizer` | Public | Register new organizer (`name`, `email`, `password`, `website`) |
-| `POST` | `/auth/login` | Public | Login with email and password. Returns `accessToken`, `refreshToken`, and user object |
-| `POST` | `/auth/refresh` | Public | Exchange `refreshToken` for a fresh `accessToken` |
-| `GET` | `/auth/me` | Authenticated | Retrieve current authenticated user profile |
-| `PUT` | `/user/profile` | Authenticated | Update user profile (`name`, `bio`, `website`, `avatar`) |
-| `PUT` | `/user/change-password` | Authenticated | Change account password (`oldPassword`, `newPassword`) |
-
-#### 2. Event Discovery & Management
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/events` | Public | List paginated events. Params: `search`, `category`, `venue`, `sort`, `page`, `limit` |
-| `GET` | `/events/:id` | Public | Retrieve single event details, speaker roster, and registration counts |
-| `POST` | `/events` | Organizer | Create a new event with speaker lineup (`title`, `category`, `venue`, `price`, `capacity`, `speakers`) |
-| `PUT` | `/events/:id` | Organizer | Update existing event details and speakers roster |
-| `DELETE`| `/events/:id` | Organizer | Delete an existing hosted event |
-| `PATCH` | `/events/:id/status` | Organizer | Toggle event status between `draft` and `published` |
-
-#### 3. Seat Registration & Bookings
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/events/:id/register` | Attendee | Register seat & process mock payment (`cardNumber`, `expiry`, `cvc`, `cardholderName`) |
-| `DELETE`| `/events/:id/register` | Attendee | Cancel an active seat registration and restore available capacity |
-| `GET` | `/user/registrations` | Attendee | List all booked event tickets and passes for the current attendee |
-
-#### 4. Bookmarks (Saved Workshops)
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/events/:id/bookmark` | Authenticated | Toggle bookmark status for an event (Add/Remove) |
-| `GET` | `/user/bookmarks` | Authenticated | Retrieve all bookmarked events for the current user |
-
-#### 5. Comments & Reviews
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/events/:id/comments` | Authenticated | Post a review or comment on an event (`content`) |
-| `DELETE`| `/comments/:id` | Authenticated | Delete a comment (Owner only) |
-
-#### 6. Organizer Dashboard & Attendees
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/organizer/dashboard` | Organizer | Get aggregate analytics: Total Events, Total Attendees, and Gross Revenue |
-| `GET` | `/organizer/events/:id/attendees` | Organizer | List all registered participants for a hosted event |
-
-#### 7. Multipart File Uploads
-| Method | Endpoint | Access | Field Name | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/upload/profile` | Authenticated | `avatar` | Upload user profile picture |
-| `POST` | `/upload/event` | Authenticated | `banner` | Upload event banner image |
-| `POST` | `/upload/speaker` | Authenticated | `photo` | Upload keynote speaker headshot |
-
----
-
-## 🚀 Getting Started & Setup
+## Getting Started & Setup
 
 ### Prerequisites
 - **Node.js**: `v18.0.0` or higher
@@ -779,7 +630,7 @@ erDiagram
    npm start
    ```
    The backend API will be live at:
-   👉 **`http://localhost:5001`** (API endpoints under `/api/*`)
+   **`http://localhost:5001`** (API endpoints under `/api/*`)
 
 ---
 
@@ -801,7 +652,7 @@ erDiagram
    ```
 
 4. Open your browser and navigate to:
-   👉 **`http://localhost:5173`**
+   **`http://localhost:5173`**
 
 ---
 
@@ -818,7 +669,7 @@ The database comes pre-seeded with verified test accounts across both user roles
 
 ---
 
-## 🧪 Postman Collection & Testing
+## Postman Collection & Testing
 
 A complete Postman Collection (v2.1.0) is bundled in the `api/` directory:
 - **Collection File**: [`api/Event_LWS_API.postman_collection.json`](file:///Volumes/Mac%20Drive/rnextProjects/Assignment%205/api/Event_LWS_API.postman_collection.json)
@@ -834,7 +685,7 @@ A complete Postman Collection (v2.1.0) is bundled in the `api/` directory:
 
 ---
 
-## 📄 License & Authors
+## License & Authors
 
 This project was built as part of the **Learn with Sumit (LWS) Reactive Accelerator Batch 5** by **Rohan**.
 
